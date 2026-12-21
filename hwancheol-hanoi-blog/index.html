@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>환철님 부부의 하노이 여행</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-soft: #EFECE4;
+    --ink: #1C231F;
+    --ink-soft: #4A554E;
+    --muted: #76807A;
+    --accent: #1E4D3B;
+    --accent-warm: #A86B2D;
+    --accent-soft: #E5ECE8;
+    --border: rgba(28, 35, 31, 0.10);
+    --shadow: 0 10px 28px rgba(20, 32, 25, 0.08);
+    --radius: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614;
+      --surface: #1A201D;
+      --surface-soft: #232B27;
+      --ink: #EDF1EE;
+      --ink-soft: #B8C2BC;
+      --muted: #849089;
+      --accent: #5FA88A;
+      --accent-warm: #D59B58;
+      --accent-soft: rgba(95, 168, 138, 0.14);
+      --border: rgba(237, 241, 238, 0.10);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 18px calc(56px + env(safe-area-inset-bottom));
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    margin: 18px 0 24px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: #16241D;
+  }
+
+  .hero img {
+    display: block;
+    width: 100%;
+    height: clamp(240px, 42vw, 400px);
+    object-fit: cover;
+    object-position: center 45%;
+    filter: brightness(0.76);
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 26px 24px;
+    background: linear-gradient(180deg, rgba(16, 26, 21, 0.08) 0%, rgba(16, 26, 21, 0.80) 100%);
+    color: #FFFFFF;
+  }
+
+  .hero-date {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #E7D2B5;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-family: 'Hahmlet', serif;
+    font-size: clamp(24px, 4.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Quick Nav */
+  .day-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 14px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .day-nav::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .day-pill:active { transform: scale(0.97); }
+  .day-pill strong { color: var(--accent); margin-right: 6px; }
+
+  /* Intro Card */
+  .prologue {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .prologue h2 {
+    margin: 0 0 10px;
+    font-family: 'Hahmlet', serif;
+    font-size: 19px;
+    color: var(--accent);
+  }
+
+  .prologue p {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-item {
+    background: var(--surface-soft);
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+  }
+  .meta-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* Day Section */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-badge {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-warm);
+  }
+
+  .day-title {
+    margin: 4px 0 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 21px;
+    line-height: 1.35;
+    width: 100%;
+  }
+
+  .story {
+    margin: 0 0 16px;
+    font-size: 15.5px;
+    color: var(--ink-soft);
+  }
+
+  .route-note {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  /* Photo Grid */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .photo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .photo-item {
+    margin: 0;
+    background: var(--surface-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .photo-item:active { transform: scale(0.985); }
+
+  .photo-item.wide {
+    grid-column: 1 / -1;
+  }
+
+  .photo-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 460px;
+    object-fit: cover;
+  }
+
+  .photo-item figcaption {
+    padding: 10px 13px 12px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .photo-item figcaption strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  /* Epilogue & Actions */
+  .footer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .footer-card p {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+  }
+
+  .edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 14, 12, 0.92);
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  .lightbox-cap {
+    margin-top: 12px;
+    color: #E5EAE7;
+    font-size: 14px;
+    text-align: center;
+    max-width: 640px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="photos/day3_7_trangan_boat.jpg" alt="짱안 보트 위에서 환철 님 부부와 함께">
+      <div class="hero-overlay">
+        <span class="hero-date">2025. 7. 24 (목) – 7. 26 (토) · 2박 3일</span>
+        <h1>환철님 부부의 하노이 여행</h1>
+        <p>환철 님 부부와 함께한 하노이 · 하롱 · 닌빈(짱안) 2박 3일의 기록</p>
+      </div>
+    </header>
+
+    <nav class="day-nav" aria-label="일정 이동">
+      <a class="day-pill" href="#day1"><strong>Day 1</strong>꽌안응온 · 랜턴</a>
+      <a class="day-pill" href="#day2"><strong>Day 2</strong>FLC 하롱 · 꽌넴</a>
+      <a class="day-pill" href="#day3"><strong>Day 3</strong>짱안 · 팀호완</a>
+    </nav>
+
+    <section class="prologue">
+      <h2>프롤로그 · 환철 님 부부와의 2박 3일</h2>
+      <p>
+        2025년 7월의 마지막 주, 친구 환철 님 부부가 하노이에 머물며 함께한 2박 3일의 기록입니다.
+        7월 24일 저녁 랜턴 불빛이 어우러진 베트남 음식점 꽌안응온에서의 저녁 식사로 문을 열고,
+        이튿날에는 꽝닌성 하롱의 FLC 하롱 골프장에서 라운딩을 돌았습니다.
+        마지막 날은 닌빈 짱안으로 내려가 오전 라운딩에 이어 짱안 보트 투어까지,
+        저녁에는 하노이로 돌아와 롯데센터의 팀호완에서 딤섬으로 하루를 마무리했습니다.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item"><span>방문 일정</span><strong>2025년 7월 24일 ~ 7월 26일</strong></div>
+        <div class="meta-item"><span>함께한 분들</span><strong>환철 님 부부</strong></div>
+        <div class="meta-item"><span>주요 코스</span><strong>하노이 · 하롱 · 닌빈(짱안)</strong></div>
+      </div>
+    </section>
+
+    <article class="day-card" id="day1">
+      <div class="day-head">
+        <span class="day-badge">DAY 1 · 7월 24일 (목)</span>
+        <h2 class="day-title">랜턴 아래의 첫 저녁, 꽌안응온(Quán Ăn Ngon)</h2>
+      </div>
+      <p class="story">
+        7월 24일 저녁, 하노이 시내의 베트남 음식점 꽌안응온(Quán Ăn Ngon)에서 환철 님 부부와 저녁을 함께했습니다.
+        미쉐린 가이드가 꼽은 식당답게 저녁 무렵부터 손님들로 북적였고, 식사를 마치고 나온 골목에는
+        오색 랜턴이 줄지어 매달려 있었습니다. 랜턴 불빛 아래에서 남긴 첫 기념사진으로 2박 3일의 여정이 시작되었습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 꽌안응온(Quán Ăn Ngon) 저녁 식사 → 랜턴 골목에서 기념사진
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day1_1_quan_an_ngon.jpg" alt="꽌안응온 입구에서 환철 님 부부" loading="lazy">
+          <figcaption><strong>꽌안응온(Quán Ăn Ngon) 입구</strong>'Lãng du trong hồn sen HÀ NỘI' 표지판을 배경으로 환철 님 부부와 (18:54)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day1_2_lantern.jpg" alt="오색 랜턴 아래의 환철 님 부부" loading="lazy">
+          <figcaption><strong>식당 옆 골목의 랜턴</strong>오색 랜턴이 매달린 골목에서 (18:57)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day1_3_lantern.jpg" alt="랜턴을 배경으로 한 포즈" loading="lazy">
+          <figcaption><strong>한 장 더</strong>같은 자리, 다른 포즈로 (18:57)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day2">
+      <div class="day-head">
+        <span class="day-badge">DAY 2 · 7월 25일 (금)</span>
+        <h2 class="day-title">하롱베이를 품은 FLC 하롱 라운딩, 그리고 꽌넴의 밤</h2>
+      </div>
+      <p class="story">
+        둘째 날 아침, 꽝닌성 하롱으로 이동해 FLC 하롱 골프장(Sân Golf FLC Hạ Long)에서 환철 님과 라운딩을 돌았습니다.
+        파란 양산을 든 캐디들과 함께한 페어웨이 너머로 하롱베이의 바위섬들이 병풍처럼 펼쳐졌습니다.
+        라운딩을 마친 뒤에는 하롱 바이짜이의 베트남 가정식 식당에서 점심을 먹고 하노이로 돌아와,
+        미딘 쪽 카페 '밈 끄어이(mỉm cười)'에서 쉬다가 저녁에는 Giảng Võ의 꽌넴(Quán Nem)으로 향했습니다.
+        CNN이 뽑은 넴으로 유명한 식당에서 숯불구이와 넴, 쌈 채소로 저녁을 먹고 밤거리까지 잠깐 걸었습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> FLC 하롱 골프장 라운딩 → 바이짜이 점심 → 하노이 복귀 · 카페 '밈 끄어이' → 꽌넴(Quán Nem, 106 K1 Giảng Võ) 저녁
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day2_1_golf_photo.jpg" alt="FLC 하롱 골프장에서 하롱베이를 담는 모습" loading="lazy">
+          <figcaption><strong>FLC 하롱 골프장 전망</strong>캐디가 양산을 들어주는 가운데 하롱베이 바위섬을 카메라에 담는 순간 (08:35)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_2_golf_group.jpg" alt="하롱베이를 배경으로 한 환철 님 부부와 캐디" loading="lazy">
+          <figcaption><strong>하롱베이를 등지고</strong>환철 님 부부와 캐디, 셋이 함께 남긴 기념사진 (08:36)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_3_golf_caddie.jpg" alt="파란 양산을 든 캐디와 티잉 구역" loading="lazy">
+          <figcaption><strong>캐디와 함께</strong>파란 양산을 든 캐디와 그린 언덕에서 (09:45)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day2_4_golf_group2.jpg" alt="바다를 바라보는 페어웨이의 셋" loading="lazy">
+          <figcaption><strong>바다를 바라보는 페어웨이</strong>하롱베이 바위섬을 등지고 셋이서 (09:48)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_5_golf_fairway.jpg" alt="페어웨이에서 우산을 받고 선 환철 님 부부와 캐디" loading="lazy">
+          <figcaption><strong>페어웨이 한가운데</strong>SIVI No.1 조형물이 보이는 페어웨이에서 (09:50)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_6_golf_bunker.jpg" alt="벙커 너머의 하롱베이" loading="lazy">
+          <figcaption><strong>벙커와 하롱베이</strong>벙커 너머로 펼쳐진 하롱베이의 바위섬들 (09:52)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day2_7_golf_hills.jpg" alt="송전탑이 선 언덕을 배경으로 라운딩" loading="lazy">
+          <figcaption><strong>라운딩 마지막 홀</strong>송전탑이 선 언덕을 배경으로 라운딩을 마무리 (11:11)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day2_8_lunch.jpg" alt="바이짜이의 청록빛 식당에서 점심" loading="lazy">
+          <figcaption><strong>바이짜이의 청록빛 식당</strong>하롱 바이짜이의 베트남 가정식 식당에서 환철 님 부부와 점심 (13:19)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_9_lunch_rice.jpg" alt="새우 볶음밥" loading="lazy">
+          <figcaption><strong>점심상의 볶음밥</strong>점심상에 오른 새우 볶음밥 (12:52)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_10_cafe.jpg" alt="카페 밈 끄어이" loading="lazy">
+          <figcaption><strong>카페 '밈 끄어이(mỉm cười)'</strong>하노이로 돌아와 미딘 쪽 카페에서 한숨 돌린 오후 (17:56)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day2_11_dinner.jpg" alt="꽌넴의 저녁상" loading="lazy">
+          <figcaption><strong>꽌넴(Quán Nem)의 저녁상</strong>CNN이 뽑은 넴으로 유명한 꽌넴에서 숯불구이와 넴, 쌈 채소를 곁들인 저녁 (18:58)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_12_night.jpg" alt="밤의 꽌넴 앞" loading="lazy">
+          <figcaption><strong>꽌넴 앞 야경</strong>Giảng Võ 거리의 꽌넴 앞에서 (19:22)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day3">
+      <div class="day-head">
+        <span class="day-badge">DAY 3 · 7월 26일 (토)</span>
+        <h2 class="day-title">짱안의 골프와 보트 투어, 그리고 등불과 팀호완</h2>
+      </div>
+      <p class="story">
+        마지막 날은 닌빈 짱안으로 향했습니다. 오전에는 짱안 골프 앤 리조트(Trang An Golf &amp; Resort)에서 라운딩을 돌고,
+        꽃이 핀 정원 산책로와 백태그를 남긴 뒤 땀꼭의 'Tam Cốc Lantern Restaurant'에서 점심을 먹었습니다.
+        오후에는 짱안 선착장으로 이동해 노젓는 배를 타고 석회암 봉우리와 수상 정자가 어우러진 물길을 둘러보았고,
+        매표소 쪽 등불 복도와 관광 노선 안내판에도 발길이 머물렀습니다.
+        저녁에는 하노이로 돌아와 롯데센터의 팀호완(Tim Ho Wan)에서 딤섬으로 여행의 마지막 밤을 마무리했습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 짱안 골프 앤 리조트 라운딩 → 땀꼭 'Tam Cốc Lantern Restaurant' 점심 → 짱안 보트 투어 → 하노이 복귀 · 롯데센터 팀호완 저녁
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_1_golf_caddie.jpg" alt="짱안 골프 앤 리조트에서 캐디와" loading="lazy">
+          <figcaption><strong>짱안 골프 앤 리조트</strong>아침 라운딩, 나무 그늘 아래서 캐디와 (09:47)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_2_golf_garden.jpg" alt="짱안 골프장의 꽃 핀 산책로" loading="lazy">
+          <figcaption><strong>골프장 정원 산책로</strong>붉은 꽃이 핀 산책로, 너머로 '식당으로 가는 길' 표지판 (11:21)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day3_3_lunch.jpg" alt="땀꼭의 Tam Cốc Lantern Restaurant에서 점심" loading="lazy">
+          <figcaption><strong>땀꼭의 'Tam Cốc Lantern Restaurant'</strong>라운딩을 마치고 닌빈 땀꼭에서 점심 (13:17)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_5_trangan_view.jpg" alt="짱안 선착장에서 바라본 배들" loading="lazy">
+          <figcaption><strong>짱안 선착장 전망</strong>강 위로 배들이 줄지어 오가는 풍경 (14:13)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_6_trangan_dock.jpg" alt="짱안 보트 선착장의 나무다리 위에서" loading="lazy">
+          <figcaption><strong>짱안 보트 선착장</strong>형형색색 깃발이 늘어선 나무다리 위에서 (14:44)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day3_7_trangan_boat.jpg" alt="짱안 보트 위에서 수상 정자와 석회암 봉우리" loading="lazy">
+          <figcaption><strong>짱안 보트 투어</strong>구명조끼를 입고 배에 올라 수상 정자와 석회암 봉우리를 바라보며 (15:38)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day3_8_trangan_lake.jpg" alt="호수 위 정자를 배경으로 우산을 받고 선 환철 님 부부" loading="lazy">
+          <figcaption><strong>호수 위 정자</strong>짱안의 수상 정자를 등지고 우산 아래에서 (15:45)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_9_trangan_map.jpg" alt="짱안 관광 노선 안내판" loading="lazy">
+          <figcaption><strong>짱안 관광 노선 안내판</strong>1·2·3번 세 노선의 지도가 그려진 안내판 (16:18)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_10_lantern_hall.jpg" alt="등불이 매달린 복도에서" loading="lazy">
+          <figcaption><strong>등불 복도</strong>선착장 매표소 쪽, 알록달록한 등불이 매달린 복도 (16:18)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_11_timhowan.jpg" alt="롯데센터의 팀호완 앞에서" loading="lazy">
+          <figcaption><strong>롯데센터의 팀호완(Tim Ho Wan)</strong>하노이로 돌아와 롯데센터의 팀호완 앞에서 (19:58)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <footer class="footer-card">
+      <p>사진 설명에 넣을 에피소드나 동행분들의 호칭·식당 이름 중 다듬고 싶은 부분이 있으면 말씀해 주세요.</p>
+      <a class="edit-btn" href="prompt:환철님 부부의 하노이 여행 블로그에서 수정하고 싶은 부분 알려드릴게요.">수정 요청하기</a>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lb" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+
+  <script>
+    function openLb(fig) {
+      const img = fig.querySelector('img');
+      const cap = fig.querySelector('figcaption');
+      document.getElementById('lb-img').src = img.src;
+      document.getElementById('lb-cap').innerText = cap ? cap.innerText.replace(/\n+/g, ' · ') : '';
+      document.getElementById('lb').classList.add('open');
+    }
+  </script>
+</body>
+</html>
