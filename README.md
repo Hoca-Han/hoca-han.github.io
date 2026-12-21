@@ -1,2 +1,12 @@
-# hoca-han.github.io
-하노이 이야기 — Hoca의 하노이 여행기와 일상 기록 블로그 모음
+# 하노이 이야기 · Hoca의 블로그 모음
+
+하노이에서 보낸 날들의 기록입니다.
+
+메인 페이지: https://hoca-han.github.io/
+
+## 블로그
+
+- [현우 형 가족 하노이 방문기](https://hoca-han.github.io/hanoi-travel-blog/) — 2026. 12. 1–7, 6박 7일 하노이 & 하롱베이
+- [하노이 전지훈련](https://hoca-han.github.io/hanoi-pickleball-camp/) — 2026. 11. 21–24, 3박 4일 피클볼 & 미식
+- [탕롱 황성 산책기](https://hoca-han.github.io/thang-long-blog/) — 2026. 12. 20, 탕롱 황성 (Hoàng thành Thăng Long)
+- [24년겨울 하노이 방문기](https://hoca-han.github.io/winter-2024-hanoi-blog/) — 2024. 12. 20–24, 4박 5일 닌빈 & 하롱베이
