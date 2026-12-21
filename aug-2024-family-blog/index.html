@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하노이 가족 방문기</title>
+<style>
+:root {
+  --bg: #FAF5ED;
+  --surface: #FFFDF8;
+  --surface-alt: #F3ECE0;
+  --text: #231D18;
+  --text-muted: #665B51;
+  --accent: #9E3B24;
+  --accent-contrast: #FFFFFF;
+  --green: #1D4B43;
+  --border: #E5DAC9;
+  --shadow: 0 8px 24px rgba(35, 29, 24, 0.06);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141923;
+    --surface: #1C2331;
+    --surface-alt: #242D3E;
+    --text: #F2EDE4;
+    --text-muted: #B0A99D;
+    --accent: #E29D5C;
+    --accent-contrast: #141923;
+    --green: #6CB4A5;
+    --border: #2E394D;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+img { display: block; max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+
+/* Hero */
+.hero { position: relative; padding: 28px 20px 24px; max-width: 820px; margin: 0 auto; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+.hero-title { margin: 0 0 10px; font-family: Hahmlet, serif; font-size: clamp(26px, 6vw, 38px); line-height: 1.28; font-weight: 700; letter-spacing: -0.02em; }
+.hero-sub { margin: 0 0 22px; font-size: 16px; color: var(--text-muted); line-height: 1.55; }
+.hero-cover { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--surface-alt); position: relative; }
+.hero-cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; cursor: pointer; }
+.hero-caption { padding: 10px 14px; font-size: 13.5px; color: var(--text-muted); background: var(--surface); border-top: 1px solid var(--border); }
+
+/* Sticky Day Nav */
+.nav-wrap { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.day-nav { max-width: 820px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; min-width: 0; }
+.day-nav::-webkit-scrollbar { display: none; }
+.day-pill { flex: 0 0 auto; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease; }
+.day-pill:active { transform: scale(0.96); }
+.day-pill.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+
+/* Main Content */
+.container { max-width: 760px; margin: 0 auto; padding: 12px 20px 0; }
+.entry { padding: 32px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 68px; }
+.entry:last-of-type { border-bottom: none; }
+.entry-date { display: inline-block; font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.entry.highlight .entry-date { color: var(--green); }
+.entry h2 { margin: 0 0 14px; font-family: Hahmlet, serif; font-size: clamp(20px, 4.4vw, 25px); line-height: 1.35; font-weight: 700; }
+.entry p { margin: 0 0 18px; word-break: keep-all; }
+
+/* Photo Layouts */
+.gallery { display: grid; gap: 10px; margin-top: 16px; }
+.gallery.cols-1 { grid-template-columns: 1fr; }
+.gallery.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery.cols-3 .photo-card:first-child { grid-column: 1 / -1; }
+
+.photo-card { margin: 0; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease; }
+.photo-card:active { transform: scale(0.985); }
+.photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-card.tall img { aspect-ratio: 4 / 5; }
+.photo-card figcaption { padding: 8px 11px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+
+/* Closing Quote */
+.closing-box { margin: 20px 0 28px; padding: 22px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.closing-box p { margin: 0 0 12px; font-family: Hahmlet, serif; font-size: 16.5px; line-height: 1.75; }
+.closing-note { font-size: 13.5px !important; font-family: Pretendard, sans-serif !important; color: var(--text-muted); margin: 0 !important; }
+
+/* Actions & Guestbook */
+.reaction-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 28px; }
+.btn { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; transition: transform 0.12s ease, background 0.15s ease; }
+.btn:active { transform: scale(0.96); }
+.btn-like.liked { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.btn-edit { color: var(--text); }
+.guestbook { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.guestbook h3 { margin: 0 0 12px; font-family: Hahmlet, serif; font-size: 18px; }
+.gb-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.gb-row { display: flex; gap: 8px; }
+.gb-input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-size: 15px; }
+.gb-submit { min-height: 44px; padding: 0 18px; border-radius: 10px; border: none; background: var(--accent); color: var(--accent-contrast); font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+.gb-list { display: flex; flex-direction: column; gap: 10px; }
+.gb-item { padding: 12px 14px; border-radius: 10px; background: var(--surface-alt); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.gb-item-body { min-width: 0; flex: 1; }
+.gb-author { font-weight: 700; font-size: 14px; margin-right: 6px; }
+.gb-time { font-size: 12.5px; color: var(--text-muted); }
+.gb-text { margin: 4px 0 0; font-size: 14.5px; word-break: break-word; }
+.gb-del { min-width: 36px; min-height: 36px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; border-radius: 8px; }
+
+/* Lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(12, 14, 18, 0.92); display: none; flex-direction: column; justify-content: center; align-items: center; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+.lightbox.open { display: flex; }
+.lb-close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 16px; min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.5); color: #fff; font-size: 20px; cursor: pointer; }
+.lb-img { max-width: 100%; max-height: 72vh; border-radius: 10px; object-fit: contain; }
+.lb-caption { margin-top: 12px; color: #EAE4DA; font-size: 14.5px; text-align: center; }
+.lb-controls { margin-top: 14px; display: flex; gap: 14px; }
+.lb-nav { min-width: 68px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; cursor: pointer; }
+
+@media (min-width: 780px) {
+  .hero { padding: 44px 24px 32px; }
+  .gallery.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery.cols-3 .photo-card:first-child { grid-column: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-meta">
+    <span>2024. 8. 11 – 8. 18</span>
+    <span>·</span>
+    <span>하노이 &amp; 닌빈</span>
+    <span>·</span>
+    <span>7박 8일</span>
+  </div>
+  <h1 class="hero-title">하노이 가족 방문기</h1>
+  <p class="hero-sub">꽃다발로 시작해 닌빈의 물길, 구시가지 노포, 호안끼엠의 밤과 롯데센터 루프탑까지 — 8월의 7박 8일</p>
+  <div class="hero-cover">
+    <img src="photos/d4_3_cathedral.jpg" alt="성 요셉 대성당 앞 가족 단체 사진" data-caption="8월 14일 · 성 요셉 대성당(St. Joseph's Cathedral) 앞에서 · 5명이 함께한 단체 사진">
+    <div class="hero-caption">성 요셉 대성당 앞 — 2024년 8월 14일, 하노이</div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="day-nav" aria-label="여행 일자 이동">
+    <a class="day-pill active" href="#prologue">프롤로그</a>
+    <a class="day-pill" href="#day1">Day 1</a>
+    <a class="day-pill" href="#day2">Day 2</a>
+    <a class="day-pill" href="#day3">Day 3</a>
+    <a class="day-pill" href="#day4">Day 4</a>
+    <a class="day-pill" href="#day5">Day 5</a>
+    <a class="day-pill" href="#day6">Day 6 ⛰️</a>
+    <a class="day-pill" href="#day7">Day 7</a>
+    <a class="day-pill" href="#day8">Day 8</a>
+  </nav>
+</div>
+
+<main class="container">
+  <section id="prologue" class="entry">
+    <span class="entry-date">프롤로그</span>
+    <h2>가족이 머문 8월의 하노이, 7박 8일</h2>
+    <p>2024년 8월 11일부터 18일까지. 가족이 하노이에 머문 7박 8일의 기록입니다. 꽃다발을 준비하던 일요일에서 시작해, 오바마 전 미국 대통령이 찾았던 분짜집과 구시가지 카페 거리, 꽌안응온의 베트남 요리, 기찻길과 성 요셉 대성당, 그리고 닌빈의 짱안 보트와 항무아 전망대·롯데센터 루프탑 야경까지 — 사진 속 시간과 장소를 따라 하루하루 정리해 봅니다.</p>
+  </section>
+
+  <section id="day1" class="entry">
+    <span class="entry-date">Day 1 · 8월 11일 (일)</span>
+    <h2>꽃다발로 시작된 가족 방문</h2>
+    <p>가족을 맞을 준비로 시작한 일요일이었습니다. 오후 늦게 Âu Cơ 거리의 꽃집에 들러 꽃다발을 부탁했고, 꽃집 주인장이 꽃을 손보는 모습과 완성된 꽃다발을 사진으로 남겼습니다. 한 송이 한 송이 정성껏 포장된 꽃다발과 함께 8월의 하노이에서 가족과 보내는 일주일이 시작되었습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card tall">
+        <img src="photos/d1_1_florist.jpg" alt="꽃집에서 꽃다발을 만드는 모습" data-caption="8월 11일 오후 5:03 · Âu Cơ 거리 꽃집 · 꽃다발을 만들고 있는 순간">
+        <figcaption>Âu Cơ 거리 꽃집에서 — 꽃다발을 손보는 주인장의 손끝 (17:03)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d1_2_bouquet.jpg" alt="완성된 꽃다발" data-caption="8월 11일 오후 5:09 · 꽃집에서 받아 든 꽃다발">
+        <figcaption>완성된 꽃다발을 손에 들고 (17:09)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day2" class="entry">
+    <span class="entry-date">Day 2 · 8월 12일 (월)</span>
+    <h2>오바마의 분짜와 구시가지 카페 거리</h2>
+    <p>둘째 날 점심은 <strong>분짜 흐엉리엔(Bún chả Hương Liên)</strong>에서 먹었습니다. 2016년 5월 오바마 전 미국 대통령이 이 집에서 저녁을 먹는 사진이 벽에 걸려 있어 한눈에 알아볼 수 있는 곳입니다. 분짜와 함께 앉아 식사한 뒤에는 구시가지의 커피 거리로 자리를 옮겼습니다. 오후에는 <strong>콩 카페(Cộng Cà Phê)</strong> 2층 발코니에서 6거리 교차로를 내려다보며 커피를 마시고, 저녁에는 가게 앞에서 사진을 남겼습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d2_1_buncha.jpg" alt="분짜 흐엉리엔에서 점심" data-caption="8월 12일 오후 12:43 · 분짜 흐엉리엔(Bún chả Hương Liên, 24 Lê Văn Hưu) · 오바마 사진이 걸린 벽 앞에서">
+        <figcaption>분짜 흐엉리엔(오바마 분짜)에서 — 벽에는 오바마의 방문 사진이 (12:43)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d2_2_coffeestreet.jpg" alt="커피 거리 풍경" data-caption="8월 12일 오후 4:03 · 구시가지 커피 거리(Phùng Hưng 부근) · 작은 카페들이 이어지는 골목">
+        <figcaption>구시가지 커피 거리 — 작은 카페들이 이어지는 골목 (16:03)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d2_3_rooftop.jpg" alt="콩 카페 발코니에서 내려다본 거리" data-caption="8월 12일 오후 5:35 · 콩 카페(Cộng Cà Phê, Hàng Đào) 발코니에서 내려다본 거리">
+        <figcaption>콩 카페 발코니에서 내려다본 거리 (17:35)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d2_4_cong.jpg" alt="콩 카페 간판 앞에서" data-caption="8월 12일 오후 6:20 · 콩 카페(Cộng Cà Phê) 간판 앞">
+        <figcaption>콩 카페(Cộng Cà Phê) 간판 앞에서 (18:20)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day3" class="entry">
+    <span class="entry-date">Day 3 · 8월 13일 (화)</span>
+    <h2>꽌안응온의 베트남 요리와 호안끼엠의 밤</h2>
+    <p>셋째 날 저녁은 하노이 전통 요리를 한자리에서 맛볼 수 있는 <strong>꽌안응온(Quán Ăn Ngon, 18 Phan Bội Châu)</strong>에서 밝혔습니다. 각자 앞에 놓인 접시에는 <strong>반쎄오</strong>를 비롯한 베트남 요리들이 차려졌습니다. 저녁 식사를 마치고 나서는 조명이 켜진 거리로 나와 단체 사진을 남기고, <strong>인력거(씨클로)</strong>를 타고 구시가지의 밤을 한 바퀴 돌았습니다. 밤 8시 반 무렵에는 불이 켜진 <strong>호안끼엠 호수</strong>와 붉은 <strong>테 훅 다리(Thê Húc)</strong>를 배경으로 사진을 남겼습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d3_1_quanangon.jpg" alt="꽌안응온 식사" data-caption="8월 13일 오후 6:58 · 꽌안응온(Quán Ăn Ngon) · 긴 식탁에 둘러앉은 저녁">
+        <figcaption>꽌안응온(Quán Ăn Ngon) — 긴 식탁에 둘러앉은 저녁 (18:58)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d3_2_banhxeo.jpg" alt="반쎄오 등 베트남 요리" data-caption="8월 13일 오후 7:08 · 꽌안응온 · 바삭한 반쎄오와 함께 나온 베트남 요리">
+        <figcaption>바삭한 반쎄오와 함께 나온 베트남 요리 (19:08)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d3_3_night.jpg" alt="저녁 식사 후 거리에서 단체 사진" data-caption="8월 13일 오후 7:52 · 꽌안응온 근처 거리 · 식사 후 단체 사진">
+        <figcaption>식사를 마치고 거리로 나와 단체 사진 (19:52)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d3_4_cyclo.jpg" alt="인력거를 타고 구시가지의 밤" data-caption="8월 13일 오후 8:18 · 인력거(씨클로)를 타고 지나는 구시가지의 밤거리">
+        <figcaption>인력거(씨클로)를 타고 지나는 구시가지의 밤거리 (20:18)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d3_5_lake.jpg" alt="호안끼엠 호수 야경" data-caption="8월 13일 오후 8:29 · 호안끼엠 호수(Hoàn Kiếm Lake) · 붉은 테 훅 다리의 야경">
+        <figcaption>호안끼엠 호수와 붉은 테 훅 다리의 야경 (20:29)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day4" class="entry highlight">
+    <span class="entry-date">Day 4 · 8월 14일 (수) · 하노이 시내 종일 투어</span>
+    <h2>기찻길, 성 요셉 대성당, BVIS, 시티투어버스와 반미 25</h2>
+    <p>가장 꽉 찬 하루였습니다. 정오 무렵에는 <strong>하노이 기찻길 거리(Phố đường tàu)</strong>를 걸었습니다. 이어 점심은 <strong>꽌넴(Quán Nem, 106 K1 Giảng Võ)</strong>에서 분짜와 넴으로 해결하고, 오후에는 <strong>성 요셉 대성당</strong> 앞에서 5명이 나란히 기념사진을 남겼습니다. 그다음에는 <strong>BVIS 하노이(British Vietnamese International School)</strong> 교문 앞을 거쳐, 오후 늦게는 <strong>시티투어버스</strong>를 타고 노을 지는 거리를 한 바퀴 돌았습니다. 저녁에는 <strong>반미 25(Bánh Mì 25)</strong> 앞에서 하루를 마무리했습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d4_1_train.jpg" alt="하노이 기찻길 거리" data-caption="8월 14일 정오 12:00 · 하노이 기찻길 거리(Phố đường tàu) · 철길 옆 골목을 걷는 사람들">
+        <figcaption>하노이 기찻길 거리(Phố đường tàu) — 철길 옆 골목을 걷다 (12:00)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d4_2_quannem.jpg" alt="꽌넴에서 점심" data-caption="8월 14일 오후 1:10 · 꽌넴(Quán Nem, 106 K1 Giảng Võ) · 분짜와 넴">
+        <figcaption>꽌넴(Quán Nem)에서 — 분짜와 넴 점심 (13:10)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d4_3_cathedral.jpg" alt="성 요셉 대성당 앞 단체 사진" data-caption="8월 14일 오후 2:19 · 성 요셉 대성당(St. Joseph's Cathedral) 앞 · 5명 단체 사진">
+        <figcaption>성 요셉 대성당 앞에서 단체 사진 (14:19)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d4_4_bvis.jpg" alt="BVIS 하노이 출입문 앞" data-caption="8월 14일 오후 3:08 · BVIS 하노이(British Vietnamese International School) 출입문 앞">
+        <figcaption>BVIS 하노이 교문 앞에서 (15:08)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d4_5_xedien.jpg" alt="시티투어버스를 타고" data-caption="8월 14일 오후 5:28 · 시티투어버스를 타고 호안끼엠 일대를 지나는 중">
+        <figcaption>시티투어버스를 타고 지나는 거리 (17:28)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d4_6_banhmi25.jpg" alt="반미 25 앞에서" data-caption="8월 14일 오후 7:26 · 반미 25(Bánh Mì 25) 앞 · 하루를 마치며">
+        <figcaption>반미 25(Bánh Mì 25) 앞에서 — 하루를 마치며 (19:26)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day5" class="entry">
+    <span class="entry-date">Day 5 · 8월 15일 (목)</span>
+    <h2>누나 부부 마중, 포 10, 그리고 큰공주 배웅</h2>
+    <p>오전 10시 50분, 뒤늦게 합류하는 <strong>누나 부부</strong>를 마중하러 <strong>노이바이 국제공항 도착층</strong>에 나갔습니다. 시내로 돌아와 점심은 <strong>포 10 리꾸옥수(Phở 10 Lý Quốc Sư)</strong>에서 먹었습니다. 오후에는 하노이 서쪽 <strong>The Manor</strong>의 의류 매장에 들렀고, 밤 9시가 넘어서는 한국으로 돌아가는 <strong>큰공주</strong>를 배웅하러 다시 노이바이 공항 출발층에 섰습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d5_1_arrival.jpg" alt="노이바이 공항 도착층에서 누나 부부 마중" data-caption="8월 15일 오전 10:50 · 노이바이 국제공항 도착층 · 늦게 합류하는 누나 부부 마중">
+        <figcaption>노이바이 공항 도착층 — 누나 부부 마중 (10:50)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d5_2_pho10.jpg" alt="포 10 리꾸옥수에서 점심" data-caption="8월 15일 오후 12:42 · 포 10 리꾸옥수(Phở 10 Lý Quốc Sư) · 점심 식사">
+        <figcaption>포 10 리꾸옥수(Phở 10 Lý Quốc Sư)에서의 점심 (12:42)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d5_3_departures.jpg" alt="노이바이 공항 출발층에서 큰공주 배웅" data-caption="8월 15일 오후 9:22 · 노이바이 국제공항 출발층 · 한국으로 돌아가는 큰공주 배웅">
+        <figcaption>노이바이 공항 출발층 — 한국으로 돌아가는 큰공주 배웅 (21:22)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day6" class="entry highlight">
+    <span class="entry-date">Day 6 · 8월 16일 (금) · 닌빈 당일 나들이</span>
+    <h2>짱안 전동 카트, 콩: 스컬 아일랜드 촬영지, 그리고 항무아</h2>
+    <p>여섯째 날은 <strong>닌빈(Ninh Bình)</strong>으로 향했습니다. <strong>짱안(Tràng An)</strong>에서 전동 카트를 타고 이동하며 영화 <em>콩: 스컬 아일랜드</em> 촬영지로 남은 원시 부족 마을 세트를 둘러보았습니다. 점심은 <strong>THU HÀ Restaurant</strong>에서 먹었고, 오후에는 <strong>항무아(Hang Múa)</strong>의 가파른 돌계단을 올라 닌빈의 석회암 봉우리들을 한눈에 담았습니다. 하노이로 돌아온 밤에는 <strong>호안끼엠 맥주거리 식당</strong>에서 저녁을 나눴습니다.</p>
+    <div class="gallery cols-3">
+      <figure class="photo-card">
+        <img src="photos/d6_1_kong.jpg" alt="콩 스컬 아일랜드 촬영지 원시 부족 마을 세트" data-caption="8월 16일 정오 12:09 · 짱안 콩: 스컬 아일랜드 촬영지(Phim trường Kong: Skull Island) · 원시 부족 마을 세트">
+        <figcaption>짱안의 <em>콩: 스컬 아일랜드</em> 촬영지 — 원시 부족 마을 세트 (12:09)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d6_2_boat.jpg" alt="짱안 전동 카트 위에서" data-caption="8월 16일 정오 12:29 · 짱안(Tràng An) 전동 카트 위에서">
+        <figcaption>짱안 전동 카트 위에서 — 숲길을 따라 이동하며 (12:29)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d6_3_thuha.jpg" alt="THU HÀ Restaurant 점심" data-caption="8월 16일 오후 1:19 · THU HÀ Restaurant (닌빈 땀꼭) · 점심 식사">
+        <figcaption>THU HÀ Restaurant에서 점심 (13:19)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d6_4_hangmua.jpg" alt="항무아 전망대에서" data-caption="8월 16일 오후 2:50 · 항무아(Hang Múa) 정상 전망대 · 닌빈의 석회암 봉우리들">
+        <figcaption>항무아(Hang Múa) 전망대 — 닌빈의 석회암 봉우리들 (14:50)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d6_5_mexico.jpg" alt="호안끼엠 맥주거리 식당 저녁" data-caption="8월 16일 오후 9:47 · 호안끼엠 맥주거리 식당 · 저녁 식사">
+        <figcaption>하노이로 돌아와 호안끼엠 맥주거리 식당에서 저녁 (21:47)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day7" class="entry">
+    <span class="entry-date">Day 7 · 8월 17일 (토)</span>
+    <h2>응옥선 사당, 항마 거리, 그리고 탑 오브 하노이의 밤</h2>
+    <p>토요일 오전에는 <strong>호안끼엠 호수</strong> 쪽을 거닐며 <strong>응옥선 사당(Đền Ngọc Sơn)</strong>에 들렀습니다. 사당 안에는 호수에서 잡힌 거북의 표본이 유리 진열장에 보관되어 있었습니다. 이어 <strong>항마 거리(Phố Hàng Mã)</strong>의 화려한 등 장식들을 구경하고, 점심에는 다시 <strong>꽌넴</strong>을 찾았습니다. 저녁을 먹고 나서는 <strong>롯데센터</strong>로 올라가 65층 <strong>탑 오브 하노이(Top of Hanoi Kitchen &amp; Bar)</strong>에서 하노이의 야경을 바라보며 하루를 마쳤습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d7_1_ngocson.jpg" alt="응옥선 사당의 거북 표본" data-caption="8월 17일 오전 11:23 · 응옥선 사당(Đền Ngọc Sơn) · 유리 진열장 속 거북 표본">
+        <figcaption>응옥선 사당(Đền Ngọc Sơn) 안의 거북 표본 (11:23)</figcaption>
+      </figure>
+      <figure class="photo-card tall">
+        <img src="photos/d7_2_hangma.jpg" alt="항마 거리의 등 장식" data-caption="8월 17일 오전 11:56 · 항마 거리(Phố Hàng Mã) · 온갖 등과 장식으로 가득한 거리">
+        <figcaption>항마 거리(Phố Hàng Mã) — 온갖 등 장식들 (11:56)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d7_3_dinner.jpg" alt="피자 포피스에서 맛있는 피자" data-caption="8월 17일 오후 5:55 · 피자 포피스(Pizza 4P's)에서 맛있는 피자로 저녁 식사">
+        <figcaption>피자 포피스(Pizza 4P's)에서 맛있는 피자 (17:55)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d7_4_topofhanoi.jpg" alt="탑 오브 하노이 간판 앞에서" data-caption="8월 17일 오후 10:57 · 탑 오브 하노이(Top of Hanoi Kitchen &amp; Bar) · 간판 앞에서">
+        <figcaption>탑 오브 하노이(Top of Hanoi Kitchen &amp; Bar) — 간판 앞에서 (22:57)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day8" class="entry">
+    <span class="entry-date">Day 8 · 8월 18일 (일)</span>
+    <h2>마지막 아침, 그리고 공항 배웅</h2>
+    <p>방문의 마지막 날이었습니다. 아침에는 <strong>롯데센터 38층 웰스토리 식당</strong>에서 냉면과 갈비, 곁들일 반찬이 가득한 상을 함께 나눴습니다. 이어 <strong>노이바이 국제공항 D1 출발구</strong> 앞에서 캐리어를 나란히 세우고 7명이 단체사진을 남기며 7박 8일의 가족 방문기를 따뜻하게 마무리했습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/d8_1_breakfast.jpg" alt="마지막 날 아침 롯데센터 38층 웰스토리 식당" data-caption="8월 18일 오전 8:15 · 롯데센터 38층 웰스토리 식당 · 마지막 아침 식사">
+        <figcaption>마지막 아침, 롯데센터 38층 웰스토리 식당에서 (08:15)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/d8_2_airport.jpg" alt="노이바이 공항 D1 출발구 앞 단체 사진" data-caption="8월 18일 오전 10:11 · 노이바이 국제공항 D1 출발구 · 7명 단체 사진">
+        <figcaption>노이바이 국제공항 D1 출발구 앞에서 (10:11)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="closing-box">
+    <p>꽃집에서 꺼내 든 꽃다발 한 묶음으로 시작해, 오바마가 들렀던 분짜집과 구시가지 카페, 기찻길과 성 요셉 대성당, 시티투어버스 위의 노을, 닌빈의 숲길과 산, 그리고 롯데센터 65층의 밤까지. 2024년 8월 11일부터 18일까지, 7박 8일 동안의 하노이 가족 방문기를 사진과 함께 담았습니다.</p>
+    <p class="closing-note">※ 2024년 8월 11일 ~ 18일 Google 포토 기록 중 날짜별 대표 사진을 골라 정리했습니다. 사진 속 시각은 하노이 현지 시각(GMT+07:00) 기준입니다.</p>
+  </div>
+
+  <div class="reaction-bar">
+    <button type="button" class="btn btn-like" id="likeBtn">
+      <span id="likeHeart">♡</span>
+      <span>좋아요</span>
+      <span id="likeCount">0</span>
+    </button>
+    <a class="btn btn-edit" href="prompt:하노이 가족 방문기 블로그에서 수정하고 싶은 부분이 있어요: ">글·사진 수정 요청하기</a>
+  </div>
+
+  <section class="guestbook" aria-label="여행 한 줄 메모">
+    <h3>여행 한 줄 메모 · 방명록</h3>
+    <form class="gb-form" id="gbForm">
+      <input class="gb-input" id="gbAuthor" type="text" placeholder="이름 (예: Hoca, 가족)" maxlength="24">
+      <div class="gb-row">
+        <input class="gb-input" id="gbText" type="text" placeholder="기억에 남는 순간이나 한마디를 남겨 보세요" maxlength="160" required>
+        <button class="gb-submit" type="submit">남기기</button>
+      </div>
+    </form>
+    <div class="gb-list" id="gbList"></div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="lb-close" id="lbClose" aria-label="닫기">✕</button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCaption"></div>
+  <div class="lb-controls">
+    <button type="button" class="lb-nav" id="lbPrev">이전</button>
+    <button type="button" class="lb-nav" id="lbNext">다음</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Sticky nav active state
+  const pills = Array.from(document.querySelectorAll('.day-pill'));
+  const sections = pills.map(p => document.querySelector(p.getAttribute('href'))).filter(Boolean);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        pills.forEach(p => p.classList.toggle('active', p.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Lightbox for all blog photos
+  const allImgs = Array.from(document.querySelectorAll('.hero-cover img, .photo-card img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCaption = document.getElementById('lbCaption');
+  let currentIdx = 0;
+
+  function openLb(idx) {
+    currentIdx = (idx + allImgs.length) % allImgs.length;
+    const target = allImgs[currentIdx];
+    lbImg.src = target.getAttribute('src');
+    lbImg.alt = target.getAttribute('alt') || '';
+    lbCaption.textContent = target.dataset.caption || target.getAttribute('alt') || '';
+    lb.classList.add('open');
+  }
+
+  allImgs.forEach((img, i) => {
+    img.addEventListener('click', () => openLb(i));
+  });
+
+  document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+  document.getElementById('lbPrev').addEventListener('click', () => openLb(currentIdx - 1));
+  document.getElementById('lbNext').addEventListener('click', () => openLb(currentIdx + 1));
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb) lb.classList.remove('open');
+  });
+
+  // Like button (individual keys in localStorage)
+  const likeBtn = document.getElementById('likeBtn');
+  const likeHeart = document.getElementById('likeHeart');
+  const likeCountEl = document.getElementById('likeCount');
+
+  function renderLike() {
+    const count = parseInt(localStorage.getItem('family_likes_count') || '0', 10);
+    const liked = localStorage.getItem('family_liked') === '1';
+    likeCountEl.textContent = String(count);
+    likeBtn.classList.toggle('liked', liked);
+    likeHeart.textContent = liked ? '♥' : '♡';
+  }
+
+  likeBtn.addEventListener('click', () => {
+    const count = parseInt(localStorage.getItem('family_likes_count') || '0', 10);
+    const liked = localStorage.getItem('family_liked') === '1';
+    if (liked) {
+      localStorage.setItem('family_liked', '0');
+      localStorage.setItem('family_likes_count', String(Math.max(0, count - 1)));
+    } else {
+      localStorage.setItem('family_liked', '1');
+      localStorage.setItem('family_likes_count', String(count + 1));
+    }
+    renderLike();
+  });
+  renderLike();
+
+  // Guestbook (one key per note: gb_note_<ts>)
+  const gbForm = document.getElementById('gbForm');
+  const gbAuthor = document.getElementById('gbAuthor');
+  const gbText = document.getElementById('gbText');
+  const gbList = document.getElementById('gbList');
+
+  function renderNotes() {
+    const notes = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('gb_note_')) {
+        try {
+          notes.push({ key: k, data: JSON.parse(localStorage.getItem(k)) });
+        } catch (_) {}
+      }
+    }
+    notes.sort((a, b) => (b.data.ts || 0) - (a.data.ts || 0));
+    gbList.innerHTML = '';
+    if (notes.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.color = 'var(--text-muted)';
+      empty.style.fontSize = '14px';
+      empty.textContent = '아직 남겨진 메모가 없어요. 첫 한마디를 남겨 보세요.';
+      gbList.appendChild(empty);
+      return;
+    }
+    notes.forEach(({ key, data }) => {
+      const item = document.createElement('div');
+      item.className = 'gb-item';
+
+      const body = document.createElement('div');
+      body.className = 'gb-item-body';
+
+      const head = document.createElement('div');
+      const author = document.createElement('span');
+      author.className = 'gb-author';
+      author.textContent = data.author || '익명';
+      const time = document.createElement('span');
+      time.className = 'gb-time';
+      time.textContent = data.date || '';
+      head.appendChild(author);
+      head.appendChild(time);
+
+      const text = document.createElement('p');
+      text.className = 'gb-text';
+      text.textContent = data.text || '';
+
+      body.appendChild(head);
+      body.appendChild(text);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'gb-del';
+      del.setAttribute('aria-label', '메모 삭제');
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        localStorage.removeItem(key);
+        renderNotes();
+      });
+
+      item.appendChild(body);
+      item.appendChild(del);
+      gbList.appendChild(item);
+    });
+  }
+
+  gbForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = gbText.value.trim();
+    if (!text) return;
+    const author = gbAuthor.value.trim() || 'Hoca';
+    const ts = Date.now();
+    const d = new Date(ts);
+    const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('gb_note_' + ts, JSON.stringify({ author, text, date, ts }));
+    gbText.value = '';
+    renderNotes();
+  });
+
+  renderNotes();
+})();
+</script>
+</body>
+</html>
