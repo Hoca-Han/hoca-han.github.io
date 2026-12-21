@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하노이 전지훈련</title>
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --surface: #FFFFFF;
+    --surface-soft: #F3ECE2;
+    --text: #1E2421;
+    --text-muted: #656D68;
+    --accent: #C85A32;
+    --accent-soft: #F6E4DC;
+    --court: #2D6A4F;
+    --court-soft: #E3F0EA;
+    --border: rgba(30, 36, 33, 0.10);
+    --shadow: 0 8px 24px rgba(30, 36, 33, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141816;
+      --surface: #1D2320;
+      --surface-soft: #252D29;
+      --text: #F2EDE4;
+      --text-muted: #A6B0A9;
+      --accent: #E27D57;
+      --accent-soft: rgba(226, 125, 87, 0.16);
+      --court: #52B788;
+      --court-soft: rgba(82, 183, 136, 0.14);
+      --border: rgba(242, 237, 228, 0.10);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.72;
+    word-break: keep-all;
+  }
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 36px 18px 26px;
+    max-width: 780px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--court-soft);
+    color: var(--court);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: 'Hahmlet', 'Pretendard', serif;
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.25;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 15.5px;
+    margin: 0 0 18px;
+  }
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .stat-pill span {
+    color: var(--accent);
+    margin-right: 4px;
+  }
+
+  /* Sticky Day Nav */
+  .day-nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .day-nav {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .day-nav::-webkit-scrollbar { display: none; }
+  .day-nav a {
+    flex: 0 0 auto;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .day-nav a:active { transform: scale(0.96); }
+  .day-nav a.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Prologue */
+  .prologue {
+    margin: 26px 0 12px;
+    padding: 22px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+  .prologue h2 {
+    font-family: 'Hahmlet', serif;
+    font-size: 20px;
+    margin: 0 0 10px;
+  }
+  .prologue p {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+  }
+  .prologue p:last-child { margin-bottom: 0; }
+
+  /* Day Section */
+  .day-section {
+    padding-top: 34px;
+    scroll-margin-top: 64px;
+  }
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent-soft);
+  }
+  .day-title {
+    font-family: 'Hahmlet', serif;
+    font-size: 23px;
+    margin: 0;
+  }
+  .day-date {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .day-summary {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+
+  /* Story Entry */
+  .entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .entry-img-wrap {
+    position: relative;
+    background: var(--surface-soft);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .entry-img-wrap img {
+    display: block;
+    width: 100%;
+    max-height: 540px;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+  .entry-img-wrap:active img {
+    transform: scale(0.99);
+  }
+  .entry-body {
+    padding: 16px 18px 18px;
+  }
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tag-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .tag-place.court {
+    background: var(--court-soft);
+    color: var(--court);
+  }
+  .entry-time {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .entry h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .entry p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  /* Summary Table */
+  .recap-card {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+  }
+  .recap-card h2 {
+    font-family: 'Hahmlet', serif;
+    font-size: 19px;
+    margin: 0 0 12px;
+  }
+  .recap-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .recap-list li {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    font-size: 14.5px;
+  }
+  .recap-list strong {
+    color: var(--court);
+    margin-right: 6px;
+  }
+
+  /* Interactive Guestbook & Like */
+  .interact-card {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+  }
+  .interact-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .interact-top h2 {
+    font-family: 'Hahmlet', serif;
+    font-size: 18px;
+    margin: 0;
+  }
+  .like-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .like-btn:active { transform: scale(0.95); }
+  .like-btn.liked {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+  }
+  .guest-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .guest-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+  }
+  .guest-form button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .guest-notes {
+    display: grid;
+    gap: 8px;
+  }
+  .guest-note {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .guest-note button {
+    min-width: 32px;
+    min-height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+  }
+  .edit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 440px;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--text);
+    color: var(--bg);
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(10, 12, 11, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 82vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  .lightbox-cap {
+    color: #EAE6DF;
+    font-size: 14.5px;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 20px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-badge">🏓 2026. 11. 21 – 11. 24 · 하노이 3박 4일</div>
+  <h1>하노이 전지훈련</h1>
+  <p class="hero-sub">아내와 은숙 님 부부가 함께 하노이 코트와 맛집을 누빈 3박 4일의 기록</p>
+  <div class="hero-stats">
+    <div class="stat-pill"><span>코트</span> A34 · 후인툭캉 · BALLBURN (4회)</div>
+    <div class="stat-pill"><span>미식</span> 웰스토리 · 반미 25 · 분보남보 · 피자 4P's · 팀호완</div>
+  </div>
+</header>
+
+<div class="day-nav-wrap">
+  <nav class="day-nav" aria-label="일차 이동">
+    <a href="#day1" class="active">Day 1 · 11/21</a>
+    <a href="#day2">Day 2 · 11/22</a>
+    <a href="#day3">Day 3 · 11/23</a>
+    <a href="#day4">Day 4 · 11/24</a>
+  </nav>
+</div>
+
+<main class="container">
+  <section class="prologue">
+    <h2>프롤로그</h2>
+    <p>11월 하노이의 선선한 바람을 맞으며 아내는 물론, 피클볼로 인연이 닿은 은숙 님 부부와 3박 4일 알찬 전지훈련을 보냈다. 매일 아침부터 오후까지 하노이 곳곳의 코트를 돌며 땀을 흘리고, 라켓을 내려놓자마자 땀 식힐 틈도 없이 로컬 맛집과 루프탑 야경으로 이어진 진짜 하노이 투어였다.</p>
+  </section>
+
+  <!-- DAY 1 -->
+  <section id="day1" class="day-section">
+    <div class="day-header">
+      <h2 class="day-title">Day 1 · 코트에서 시작된 첫날</h2>
+      <span class="day-date">2026. 11. 21 (토)</span>
+    </div>
+    <p class="day-summary">첫날 오전부터 단골 코트 A34에서 손발을 맞추고, 38층 전망 식사와 호안끼엠 반미로 하노이 워밍업을 마쳤다.</p>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오전 10:00 · PICK XTP A34 피클볼 코트">
+        <img src="photos/day1_1_a34.jpg" alt="PICK XTP A34 피클볼 코트 단체 사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34</span>
+          <span class="entry-time">오전 10:00</span>
+        </div>
+        <h3>하노이 전지훈련의 첫 랠리</h3>
+        <p>푸디엔(Phú Diễn) A34 코트에서 직장 동료들과 어울려 첫 게임을 치렀다. 뒷줄엔 은숙 님·아내·링 파트장 와이프·짱 파트장이, 앞줄엔 은숙 님 남편·나·링 파트장이 패들을 들고 나란히 웃으며 3박 4일 전지훈련의 막을 올렸다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오전 11:28 · 롯데센터 38층 웰스토리 식당">
+        <img src="photos/day1_2_wellstory.jpg" alt="롯데센터 38층 웰스토리 식당 점심" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🍝 롯데센터 38층 웰스토리 식당</span>
+          <span class="entry-time">오전 11:28</span>
+        </div>
+        <h3>운동 후 여유로운 파스타 점심</h3>
+        <p>오전 경기를 마치고 롯데센터 38층 웰스토리 식당으로 자리를 옮겨 파스타와 샐러드로 든든하게 배를 채웠다. 네 사람 모두 엄지를 치켜세울 만큼 기분 좋은 한 끼였다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오후 2:38 · 호안끼엠 호수 근처 공원">
+        <img src="photos/day1_2b_park.jpg" alt="호안끼엠 공원 4인 기념사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🌳 호안끼엠 공원</span>
+          <span class="entry-time">오후 2:38</span>
+        </div>
+        <h3>호수 바람 맞으며 넷이서 찰칵</h3>
+        <p>점심 식사 후 호안끼엠 호수 근처 공원을 걸으며 붉은 꽃 화분과 노란 옛 건물을 배경으로 네 명이 나란히 하트를 보냈다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오후 2:52 · 응옥선 사원 테훅 다리">
+        <img src="photos/day1_2c_bridge.jpg" alt="응옥선 사원 다리 은숙 님 부부" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🏯 응옥선 사원 테훅 다리</span>
+          <span class="entry-time">오후 2:52</span>
+        </div>
+        <h3>붉은 다리 위, 은숙 님 부부의 한 컷</h3>
+        <p>초록빛 호수 위로 놓인 응옥선 사원의 붉은 테훅 다리 앞에서 은숙 님 부부의 다정한 기념사진을 담아드렸다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오후 3:17 · 카페 딩 (Cafe Đinh) 에그커피">
+        <img src="photos/day1_2d_cafedinh.jpg" alt="카페 딩 에그커피 4잔" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">☕ 카페 딩 (Cafe Đinh)</span>
+          <span class="entry-time">오후 3:17</span>
+        </div>
+        <h3>작은 나무 테이블 위, 달콤한 에그커피 네 잔</h3>
+        <p>호안끼엠 명물 카페 딩에 둘러앉아 진하고 부드러운 에그커피 네 잔을 나누며 오후의 여유를 채웠다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/21 오후 4:28 · 반미 25 (Bánh Mì 25)">
+        <img src="photos/day1_3_banhmi25.jpg" alt="반미 25 노란 메모지 벽 앞" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🥖 반미 25 (Bánh Mì 25)</span>
+          <span class="entry-time">오후 4:28</span>
+        </div>
+        <h3>노란 메모지가 가득한 반미 25</h3>
+        <p>구시가지 항까(Hàng Cá) 거리의 명물 반미 25를 찾았다. 전 세계 여행자들의 메모로 빼곡한 벽 앞에서 갓 구운 바게트 반미를 나누며 오후 간식 타임을 즐겼다.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- DAY 2 -->
+  <section id="day2" class="day-section">
+    <div class="day-header">
+      <h2 class="day-title">Day 2 · 하루 두 번 피클볼, 밤엔 루프탑</h2>
+      <span class="day-date">2026. 11. 22 (일)</span>
+    </div>
+    <p class="day-summary">오전·오후 두 번이나 코트에 서며 '전지훈련' 이름값을 톡톡히 해낸 날. 저녁엔 성 요셉 대성당과 탑 오브 하노이 야경으로 하루를 닫았다.</p>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오전 10:09 · PICK XTP A34 Dink & Drink 코트">
+        <img src="photos/day2_1_a34.jpg" alt="A34 Dink & Drink 코트 단체 사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34 (Dink & Drink)</span>
+          <span class="entry-time">오전 10:09</span>
+        </div>
+        <h3>네트 앞에서 파이팅!</h3>
+        <p>이틀째 아침에도 어김없이 A34 코트 출근. 왼쪽부터 나, 직장 동료 흐응 님, 아내, 직장 동료 조안 님, 그리고 은숙 님 부부까지 여섯 명이 주먹을 불끈 쥐고 포즈를 취할 만큼 코트 위 열기가 뜨거웠다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 1:13 · The Sipping Bar (판케빈)">
+        <img src="photos/day2_2_sippingbar.jpg" alt="The Sipping Bar 카페 휴식" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">☕ The Sipping Bar</span>
+          <span class="entry-time">오후 1:13</span>
+        </div>
+        <h3>오후 경기를 앞둔 잠깐의 커피 타임</h3>
+        <p>판케빈(Phan Kế Bính) 골목의 아늑한 카페에 앉아 시원한 음료로 오전 운동의 피로를 풀었다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 3:52 · 후인툭캉 피클볼 클럽 경기 중">
+        <img src="photos/day2_3b_indoor_play.jpg" alt="후인툭캉 실내 코트 경기 모습" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 Clb Pickleball Huỳnh Thúc Kháng</span>
+          <span class="entry-time">오후 3:52</span>
+        </div>
+        <h3>실내 코트에서의 치열한 랠리</h3>
+        <p>조명 아래 팽팽하게 오간 랠리. 땀을 뻘뻘 흘리며 공 하나하나에 집중했던 순간.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 3:53 · 후인툭캉 피클볼 클럽">
+        <img src="photos/day2_3_indoor.jpg" alt="후인툭캉 실내 피클볼 코트" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 Clb Pickleball Huỳnh Thúc Kháng</span>
+          <span class="entry-time">오후 3:53</span>
+        </div>
+        <h3>오후에는 실내 코트로 2차전</h3>
+        <p>쉬고 나서 오후엔 후인툭캉 실내 피클볼 코트로 이동해 2차전을 펼쳤다. 하루 두 타임 코트 투어 덕분에 전지훈련 분위기가 제대로 났다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 5:47 · 꽌안응온 (Quán Ăn Ngon) 반세오 한상">
+        <img src="photos/day2_3c_quananngon.jpg" alt="꽌안응온 반세오 저녁 식사" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🍲 꽌안응온 (Quán Ăn Ngon)</span>
+          <span class="entry-time">오후 5:47</span>
+        </div>
+        <h3>땀 뺀 뒤 꿀맛 같은 반세오 한상</h3>
+        <p>오후 피클볼 경기를 마치고 찾은 하노이 대표 맛집 꽌안응온. 노릇한 반세오와 아삭한 모닝글로리, 볶음밥, 생선튀김 쌀국수(분까)까지 상 가득 펼쳐 놓고 넷이서 푸짐한 저녁을 즐겼다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 6:25 · Nam Ngư 거리 로컬 바게트와 달달한 크림">
+        <img src="photos/day2_4_banhmi.jpg" alt="Nam Ngu 거리 로컬 반미 간식" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🥖 Nam Ngư 로컬 반미</span>
+          <span class="entry-time">오후 6:25</span>
+        </div>
+        <h3>운동 끝, 파란 의자에 앉아 바삭한 반미</h3>
+        <p>실내 코트에서 땀을 뺀 뒤 시내로 나와 파란 플라스틱 의자에 둘러앉았다. 바삭한 바게트 빵을 달달한 크림에 푹 찍어 먹으니 운동 뒤 허기가 단번에 달래졌다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 6:53 · 하노이 기찻길 거리">
+        <img src="photos/day2_4b_trainstreet.jpg" alt="하노이 기찻길 거리 네 사람" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🚂 하노이 기찻길 거리</span>
+          <span class="entry-time">오후 6:53</span>
+        </div>
+        <h3>반짝이는 기찻길 위에서 넷이 나란히</h3>
+        <p>화려한 불빛이 켜진 기찻길 거리로 넘어가 선로 위에서 함께 포즈를 잡았다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 7:44 · 성 요셉 대성당">
+        <img src="photos/day2_5_cathedral.jpg" alt="성 요셉 대성당 야경 앞" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">⛪ 성 요셉 대성당</span>
+          <span class="entry-time">오후 7:44</span>
+        </div>
+        <h3>조명이 켜진 대성당 앞에서</h3>
+        <p>배를 채우고 걸어서 성 요셉 대성당으로 이동했다. 고풍스러운 야경 앞에서 피클볼 복장 그대로 나란히 브이(V) 포즈를 남겼다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/22 오후 9:27 · 롯데센터 탑 오브 하노이">
+        <img src="photos/day2_6_topofhanoi.jpg" alt="탑 오브 하노이 야경" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🌃 탑 오브 하노이 (Top of Hanoi)</span>
+          <span class="entry-time">오후 9:27</span>
+        </div>
+        <h3>하노이 밤하늘 아래서 마무리</h3>
+        <p>둘째 날의 피날레는 롯데센터 최상층 루프탑. 반짝이는 하노이 야경과 시원한 밤바람이 하루 종일 뛴 다리를 편안하게 쉬게 해 주었다.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- DAY 3 -->
+  <section id="day3" class="day-section">
+    <div class="day-header">
+      <h2 class="day-title">Day 3 · 분보남보와 서호 코트, 그리고 피자</h2>
+      <span class="day-date">2026. 11. 23 (월)</span>
+    </div>
+    <p class="day-summary">오전엔 구시가지 맛집과 콩카페로 여유를 부리고, 오후엔 서호 옆 야외 코트에서 시원하게 땀을 뺀 월요일.</p>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/23 오전 11:45 · 분보남보 박프엉">
+        <img src="photos/day3_1_bunbo.jpg" alt="분보남보 박프엉 식사" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🍜 분보남보 박프엉</span>
+          <span class="entry-time">오전 11:45</span>
+        </div>
+        <h3>새콤달콤 비빔 쌀국수로 아점</h3>
+        <p>구시가지의 유명한 분보남보 박프엉에서 네 그릇 나란히 놓고 젓가락을 들었다. 상큼한 라임과 고소한 땅콩, 따끈한 고기가 어우러진 하노이 대표 한 그릇.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/23 오후 1:01 · 콩카페 반푹점">
+        <img src="photos/day3_2_cong.jpg" alt="콩카페 반푹점 테라스" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🥥 콩카페 반푹점 (Cộng Cà Phê Vạn Phúc)</span>
+          <span class="entry-time">오후 1:01</span>
+        </div>
+        <h3>골목 테라스에서 즐긴 코코넛 커피</h3>
+        <p>식사 후 반푹 거리의 콩카페 테라스에 앉아 시원한 커피 한 잔씩 나누며 오후 일정을 준비했다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/23 오후 4:35 · BALLBURN Pickle Club & Bistro">
+        <img src="photos/day3_3_ballburn.jpg" alt="BALLBURN 피클볼 클럽 앞" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 BALLBURN Pickle Club & Bistro</span>
+          <span class="entry-time">오후 4:35</span>
+        </div>
+        <h3>서호 옆 BALLBURN 코트 정복</h3>
+        <p>파란 네온사인이 반겨 주는 서호 인근 BALLBURN 코트에서 또 한 번 라켓을 휘둘렀다. 운동을 마치고 라켓 가방을 멘 채 환하게 웃는 얼굴들이 벌써 뿌듯하다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/23 오후 5:24 · 피자 4P's">
+        <img src="photos/day3_4_pizza4ps.jpg" alt="피자 4P's 저녁 식사" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🍕 피자 4P's (Pizza 4P's)</span>
+          <span class="entry-time">오후 5:24</span>
+        </div>
+        <h3>화덕 피자와 샐러드로 보충</h3>
+        <p>경기 직후 찾은 피자 4P's. 신선한 채소 샐러드와 막 구워 나온 화덕 피자 덕분에 피로가 눈 녹듯 사라졌다.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- DAY 4 -->
+  <section id="day4" class="day-section">
+    <div class="day-header">
+      <h2 class="day-title">Day 4 · 코치님과 함께한 피날레</h2>
+      <span class="day-date">2026. 11. 24 (화)</span>
+    </div>
+    <p class="day-summary">마지막 날까지 A34 코트에서 현지 크루와 대단체 기념사진을 남기고, 팀호완 딤섬과 구시가지 밤 산책으로 3박 4일을 아름답게 마무리했다.</p>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오전 8:02 · A34 코트 아침 경기 후">
+        <img src="photos/day4_0a_court1.jpg" alt="A34 코트 아침 멤버와 기념사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34</span>
+          <span class="entry-time">오전 8:02</span>
+        </div>
+        <h3>이른 아침부터 불태운 A34 코트</h3>
+        <p>마지막 날 아침 8시부터 코트에 모여 함께 땀을 흘렸다. 왼쪽에 나와 아내, 가운데 코치님, 오른쪽에 은숙 님 부부가 나란히 서서 엄지를 치켜세웠다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오전 8:27 · A34 HUMANA 코트 경기">
+        <img src="photos/day4_0b_court2.jpg" alt="A34 HUMANA 코트 경기 모습" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34</span>
+          <span class="entry-time">오전 8:27</span>
+        </div>
+        <h3>코트 밖에서도 이어진 즐거움</h3>
+        <p>코트 밖에서 경기를 지켜보며 호흡을 고르고 다음 게임을 기다리는 시간도 즐거웠다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오전 10:45 · A34 코트 복식 랠리">
+        <img src="photos/day4_0c_court3.jpg" alt="A34 코트 복식 랠리 장면" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34</span>
+          <span class="entry-time">오전 10:45</span>
+        </div>
+        <h3>공 하나에 집중한 오전 랠리</h3>
+        <p>오전 내내 이어진 경기 속에서도 끝까지 집중력을 잃지 않고 공을 받아 넘겼다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오후 12:00 · A34 코치 & 현지 크루 단체 사진">
+        <img src="photos/day4_1_a34_group.jpg" alt="A34 코트 코치 및 현지 크루 단체 사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place court">🏓 PICK XTP A34</span>
+          <span class="entry-time">오후 12:00</span>
+        </div>
+        <h3>SRV 피클볼 클럽 미니게임 대단체 샷</h3>
+        <p>마지막 날 정오, SRV 피클볼 클럽이 주관한 미니게임에 함께했다. 클럽 멤버들은 물론 자주 얼굴을 비추는 링 부부, 그리고 나와 자주 어울리는 정철 사장과 에이든 님까지 스무 명 가까운 피클볼 식구들이 한자리에 모였다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오후 2:13 · 팀호완 롯데호텔 하노이점">
+        <img src="photos/day4_2_timhowan.jpg" alt="팀호완 딤섬 점심" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🥟 팀호완 (Tim Ho Wan)</span>
+          <span class="entry-time">오후 2:13</span>
+        </div>
+        <h3>하노이 시내가 내려다보이는 딤섬 만찬</h3>
+        <p>마지막 코트를 마치고 롯데호텔 하노이 팀호완 창가 자리에 앉았다. 하가우·샤오마이 딤섬 찜통을 가운데 두고 3박 4일의 명장면들을 되짚었다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오후 5:33 · 짜까 탕롱 (Chả Cá Thăng Long)">
+        <img src="photos/day4_2b_chaca.jpg" alt="짜까 탕롱 저녁 식사" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🐟 짜까 탕롱 (Chả Cá Thăng Long)</span>
+          <span class="entry-time">오후 5:33</span>
+        </div>
+        <h3>딜과 쪽파가 가득한 하노이 명물 짜까</h3>
+        <p>저녁엔 구시가지 드엉타인(Đường Thành)의 짜까 탕롱을 찾았다. 지글지글 익는 가물치 살에 향긋한 딜과 땅콩을 곁들여 마지막 만찬을 즐겼다.</p>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="entry-img-wrap" data-cap="11/24 오후 6:21 · Cafe Hùng Hói (구시가지 등불 아래)">
+        <img src="photos/day4_3_lantern.jpg" alt="구시가지 등불 아래 기념 사진" loading="lazy">
+      </div>
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="tag-place">🏮 Cafe Hùng Hói (구시가지)</span>
+          <span class="entry-time">오후 6:21</span>
+        </div>
+        <h3>알록달록 등불 아래 작별 인사</h3>
+        <p>저녁에는 구시가지 드엉타인(Đường Thành) 골목의 화려한 등불 아래에서 서로 웃으며 3박 4일 전지훈련의 마지막 밤을 기록했다.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="recap-card">
+    <h2>🏓 전지훈련 방문 코트 & 맛집 요약</h2>
+    <ul class="recap-list">
+      <li><strong>코트</strong> PICK XTP A34 (3회) · Clb Pickleball Huỳnh Thúc Kháng · BALLBURN Pickle Club</li>
+      <li><strong>식사</strong> 롯데센터 38층 웰스토리 · 꽌안응온 · 분보남보 박프엉 · 피자 4P's · 팀호완 · 짜까 탕롱</li>
+      <li><strong>간식/야경</strong> 카페 딩 · 반미 25 · The Sipping Bar · Nam Ngư 로컬 반미 · 콩카페 반푹점 · 탑 오브 하노이 · Cafe Hùng Hói</li>
+    </ul>
+  </section>
+
+  <section class="interact-card">
+    <div class="interact-top">
+      <h2>응원과 한 줄 방명록</h2>
+      <button type="button" class="like-btn" id="likeBtn">🤍 좋아요 <span id="likeCount">0</span></button>
+    </div>
+    <form class="guest-form" id="guestForm">
+      <input type="text" id="guestInput" placeholder="전지훈련 소감이나 한 마디를 남겨 보세요" maxlength="120">
+      <button type="submit">남기기</button>
+    </form>
+    <div class="guest-notes" id="guestNotes"></div>
+  </section>
+</main>
+
+<div class="bottom-bar">
+  <a class="edit-link" href="prompt:하노이 전지훈련 블로그에서 수정하고 싶은 부분이 있어요: ">수정 요청하기</a>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">✕</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-cap" id="lightboxCap"></div>
+</div>
+
+<script>
+(function() {
+  // Day nav highlight on scroll
+  const links = Array.from(document.querySelectorAll('.day-nav a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+  sections.forEach(s => io.observe(s));
+
+  // Lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbCap = document.getElementById('lightboxCap');
+  document.querySelectorAll('.entry-img-wrap').forEach(wrap => {
+    wrap.addEventListener('click', () => {
+      const img = wrap.querySelector('img');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbCap.textContent = wrap.dataset.cap || '';
+      lb.classList.add('open');
+    });
+  });
+  document.getElementById('lightboxClose').addEventListener('click', () => lb.classList.remove('open'));
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+
+  // Like button (localStorage)
+  const likeBtn = document.getElementById('likeBtn');
+  const likeCountEl = document.getElementById('likeCount');
+  function renderLikes() {
+    const count = parseInt(localStorage.getItem('camp_likes') || '0', 10);
+    const liked = localStorage.getItem('camp_liked') === '1';
+    likeCountEl.textContent = count;
+    likeBtn.classList.toggle('liked', liked);
+    likeBtn.firstChild.textContent = liked ? '❤️ 좋아요 ' : '🤍 좋아요 ';
+  }
+  likeBtn.addEventListener('click', () => {
+    let count = parseInt(localStorage.getItem('camp_likes') || '0', 10);
+    const liked = localStorage.getItem('camp_liked') === '1';
+    if (liked) {
+      count = Math.max(0, count - 1);
+      localStorage.setItem('camp_liked', '0');
+    } else {
+      count += 1;
+      localStorage.setItem('camp_liked', '1');
+    }
+    localStorage.setItem('camp_likes', String(count));
+    renderLikes();
+  });
+  renderLikes();
+
+  // Guestbook (localStorage)
+  const guestForm = document.getElementById('guestForm');
+  const guestInput = document.getElementById('guestInput');
+  const guestNotes = document.getElementById('guestNotes');
+  function getNotes() {
+    try { return JSON.parse(localStorage.getItem('camp_notes') || '[]'); } catch { return []; }
+  }
+  function renderNotes() {
+    const notes = getNotes();
+    guestNotes.innerHTML = '';
+    notes.forEach((txt, idx) => {
+      const div = document.createElement('div');
+      div.className = 'guest-note';
+      const span = document.createElement('span');
+      span.textContent = txt;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '×';
+      del.setAttribute('aria-label', '삭제');
+      del.addEventListener('click', () => {
+        const cur = getNotes();
+        cur.splice(idx, 1);
+        localStorage.setItem('camp_notes', JSON.stringify(cur));
+        renderNotes();
+      });
+      div.append(span, del);
+      guestNotes.appendChild(div);
+    });
+  }
+  guestForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = guestInput.value.trim();
+    if (!val) return;
+    const notes = getNotes();
+    notes.unshift(val);
+    localStorage.setItem('camp_notes', JSON.stringify(notes));
+    guestInput.value = '';
+    renderNotes();
+  });
+  renderNotes();
+})();
+</script>
+</body>
+</html>
