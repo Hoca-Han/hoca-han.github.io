@@ -11,3 +11,5 @@
 - [탕롱 황성 산책기](https://hoca-han.github.io/thang-long-blog/) — 2026. 12. 20, 탕롱 황성 (Hoàng thành Thăng Long)
 - [환철님 부부의 하노이 여행](https://hoca-han.github.io/hwancheol-hanoi-blog/) — 2025. 7. 24–26, 2박 3일 하노이 · 하롱 · 닌빈(짱안)
 - [24년겨울 하노이 방문기](https://hoca-han.github.io/winter-2024-hanoi-blog/) — 2024. 12. 20–24, 4박 5일 닌빈 & 하롱베이
+- [하노이 가족 방문기](https://hoca-han.github.io/aug-2024-family-blog/) — 2024. 8. 11–18, 7박 8일 하노이 & 닌빈
+
