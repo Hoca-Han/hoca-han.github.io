@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>현우 형 가족 하노이 방문기</title>
+<style>
+/*
+  Look exploration (3 directions):
+  1. 12월 하노이 올드쿼터의 따뜻한 황토·테라코타 벽돌과 호안끼엠 루프탑 야경의 금빛 조명을 담은 여행 에세이 매거진 (#FAF5ED 린넨 크림 바탕 + #9E3B24 테라코타 포인트, 다크모드 #141923 밤하늘 인디고 + #E29D5C 등불 금빛)
+  2. 하롱베이 에메랄드빛 바다와 골프 페어웨이의 청량한 리조트 포토북 (#EAF4F2 민트 스카이 + #175C4A 에메랄드 그린)
+  3. 빛바랜 항공권과 우표가 붙은 엽서 스크랩북 (#F4EFE6 크래프트 지 + #2B4C7E 잉크 블루)
+
+  Chosen direction: (1) 12월 하노이의 포근한 환대와 공항 꽃다발, 구시가지 산책, 하롱베이 라운딩, 마지막 밤 호안끼엠 루프탑 차 한 잔까지 이어지는 서정적인 여행기이므로 따뜻한 테라코타·크림 톤의 여행 에세이 매거진(다크모드에서는 호안끼엠 밤하늘 인디고와 금빛 조명)으로 구성.
+  Ground & layout: 여백이 넉넉한 단일 컬럼 에세이 위에 Day 1~7 타임라인 바가 따라붙고, 각 날짜의 사진들이 1장 풀와이드 또는 2열 매거진 그리드로 놓인다.
+*/
+
+:root {
+  --bg: #FAF5ED;
+  --surface: #FFFDF8;
+  --surface-alt: #F3ECE0;
+  --text: #231D18;
+  --text-muted: #665B51;
+  --accent: #9E3B24;
+  --accent-contrast: #FFFFFF;
+  --green: #1D4B43;
+  --border: #E5DAC9;
+  --shadow: 0 8px 24px rgba(35, 29, 24, 0.06);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141923;
+    --surface: #1C2331;
+    --surface-alt: #242D3E;
+    --text: #F2EDE4;
+    --text-muted: #B0A99D;
+    --accent: #E29D5C;
+    --accent-contrast: #141923;
+    --green: #6CB4A5;
+    --border: #2E394D;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 28px 20px 24px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  margin: 0 0 10px;
+  font-family: Hahmlet, serif;
+  font-size: clamp(26px, 6vw, 38px);
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  margin: 0 0 22px;
+  font-size: 16px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.hero-cover {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--surface-alt);
+  position: relative;
+}
+
+.hero-cover img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.hero-caption {
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+/* Sticky Day Nav */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.day-nav {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 16px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.day-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.day-pill {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.day-pill:active {
+  transform: scale(0.96);
+}
+
+.day-pill.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+/* Main Content */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+}
+
+.entry {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 68px;
+}
+
+.entry:last-of-type {
+  border-bottom: none;
+}
+
+.entry-date {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.entry.highlight .entry-date {
+  color: var(--green);
+}
+
+.entry h2 {
+  margin: 0 0 14px;
+  font-family: Hahmlet, serif;
+  font-size: clamp(20px, 4.4vw, 25px);
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.entry p {
+  margin: 0 0 18px;
+  word-break: keep-all;
+}
+
+/* Photo Layouts */
+.gallery {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.gallery.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+.gallery.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery.cols-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery.cols-3 .photo-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.photo-card {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.photo-card:active {
+  transform: scale(0.985);
+}
+
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.photo-card.tall img {
+  aspect-ratio: 4 / 5;
+}
+
+.photo-card figcaption {
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Closing Quote */
+.closing-box {
+  margin: 20px 0 28px;
+  padding: 22px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.closing-box p {
+  margin: 0 0 12px;
+  font-family: Hahmlet, serif;
+  font-size: 16.5px;
+  line-height: 1.75;
+}
+
+.closing-note {
+  font-size: 13.5px !important;
+  font-family: Pretendard, sans-serif !important;
+  color: var(--text-muted);
+  margin: 0 !important;
+}
+
+/* Actions & Guestbook */
+.reaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-like.liked {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.btn-edit {
+  color: var(--text);
+}
+
+.guestbook {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.guestbook h3 {
+  margin: 0 0 12px;
+  font-family: Hahmlet, serif;
+  font-size: 18px;
+}
+
+.gb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.gb-row {
+  display: flex;
+  gap: 8px;
+}
+
+.gb-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 15px;
+}
+
+.gb-submit {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.gb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gb-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gb-item-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.gb-author {
+  font-weight: 700;
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+.gb-time {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.gb-text {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  word-break: break-word;
+}
+
+.gb-del {
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 14, 18, 0.92);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lb-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.lb-img {
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.lb-caption {
+  margin-top: 12px;
+  color: #EAE4DA;
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.lb-controls {
+  margin-top: 14px;
+  display: flex;
+  gap: 14px;
+}
+
+.lb-nav {
+  min-width: 68px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 780px) {
+  .hero {
+    padding: 44px 24px 32px;
+  }
+  .gallery.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gallery.cols-3 .photo-card:first-child {
+    grid-column: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-meta">
+    <span>2026. 12. 1 – 12. 7</span>
+    <span>·</span>
+    <span>하노이 &amp; 하롱베이</span>
+    <span>·</span>
+    <span>6박 7일</span>
+  </div>
+  <h1 class="hero-title">현우 형 가족 하노이 방문기</h1>
+  <p class="hero-sub">공항 꽃다발부터 하롱베이 절경 속 골프, 마지막 밤 호안끼엠 루프탑의 차 한 잔까지</p>
+  <div class="hero-cover">
+    <img src="photos/day5_1.jpg" alt="FLC 하롱베이 골프장에서 하롱베이 섬들을 배경으로 한 라운딩" data-caption="Day 5 · FLC 하롱베이 골프장에서 바다와 섬들을 배경으로 남긴 라운딩">
+    <div class="hero-caption">FLC 하롱베이 골프장의 수묵화 같은 기암괴석을 배경으로 남긴 이번 여행의 하이라이트</div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="day-nav" aria-label="여행 일자 이동">
+    <a class="day-pill active" href="#prologue">프롤로그</a>
+    <a class="day-pill" href="#day1">Day 1</a>
+    <a class="day-pill" href="#day2">Day 2</a>
+    <a class="day-pill" href="#day3">Day 3</a>
+    <a class="day-pill" href="#day4">Day 4</a>
+    <a class="day-pill" href="#day5">Day 5 ⛳</a>
+    <a class="day-pill" href="#day6">Day 6</a>
+    <a class="day-pill" href="#day7">Day 7</a>
+    <a class="day-pill" href="#pickleball">피클볼 🏓</a>
+  </nav>
+</div>
+
+<main class="container">
+  <section id="prologue" class="entry">
+    <span class="entry-date">프롤로그</span>
+    <h2>오래도록 기억될 12월의 하노이</h2>
+    <p>2026년 12월 1일 밤, 노이바이 국제공항 입국장은 늦은 시간에도 설렘으로 가득했습니다. 한국에서 먼 길을 날아온 선배 가족들을 맞이하기 위해 정성껏 준비한 꽃다발을 품에 안고 기다린 순간, 환하게 웃으며 걸어 나오는 반가운 얼굴들과 마주하며 우리의 특별한 6박 7일 하노이 여행이 시작되었습니다.</p>
+    <p>선선하고 포근한 12월의 하노이 날씨 속에서 도시의 활기와 자연의 웅장함, 그리고 맛있는 음식과 깊은 정을 나눈 일주일의 기록을 정리해 봅니다.</p>
+  </section>
+
+  <section id="day1" class="entry">
+    <span class="entry-date">Day 1 · 12월 1일 (화) 저녁</span>
+    <h2>노이바이 공항 꽃다발로 열린 첫날 밤</h2>
+    <p>늦은 밤 노이바이 국제공항에 도착한 선배님 부부와 아드님(따님은 이후 합류)에게 준비해 간 꽃다발을 건네며 여행의 첫 장을 열었습니다. 오랜만에, 그것도 타국 하노이에서 선배 가족을 다시 만날 수 있어 무척 기쁘고 반가웠던 순간이었습니다.</p>
+    <div class="gallery cols-1">
+      <figure class="photo-card">
+        <img src="photos/day1.jpg" alt="노이바이 공항 입국장 꽃다발 환영" data-caption="12월 1일 밤 · 노이바이 국제공항 입국장 · 선배님 부부와 아드님께 꽃다발 환영">
+        <figcaption>늦은 밤 노이바이 공항, 타국에서 오랜만에 만난 반가움과 기쁨</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day2" class="entry">
+    <span class="entry-date">Day 2 · 12월 2일 (수)</span>
+    <h2>카페 딩 에그커피와 응옥선 사당, 꽌넴의 첫 만찬</h2>
+    <p>본격적인 하노이 여행이 시작된 둘째 날. 구시가지의 활기찬 골목을 거닐다 <strong>카페 딩(Cafe Đinh)</strong>의 작은 나무 테이블에 둘러앉아 달콤한 <strong>에그커피</strong>를 나누어 마셨습니다. 해가 진 뒤에는 조명이 켜진 <strong>호안끼엠 응옥선 사당(Đền Ngọc Sơn)</strong>의 붉은 기둥과 큰 북 앞에서 기념사진을 남기고, 저녁에는 <strong>꽌넴(Quán Nem) 지앙보점</strong>에서 <strong>분짜</strong>와 <strong>넴(넴 꾸어베)</strong>, 시원한 <strong>코코넛</strong>을 시켜 도란도란 첫 로컬 다이닝을 즐겼습니다.</p>
+    <div class="gallery cols-3">
+      <figure class="photo-card">
+        <img src="photos/day2_3.jpg" alt="꽌넴 지앙보점 첫 로컬 저녁 식사" data-caption="12월 2일 저녁 · 꽌넴(Quán Nem) 지앙보점 · 분짜, 넴, 코코넛">
+        <figcaption>꽌넴(Quán Nem)에서 분짜와 넴, 코코넛으로 즐긴 첫 저녁</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day2_1.jpg" alt="카페 딩 에그커피" data-caption="12월 2일 · 카페 딩(Cafe Đinh) · 나무 테이블 위 에그커피 4잔">
+        <figcaption>카페 딩(Cafe Đinh) 작은 테이블에서 마신 달콤한 에그커피</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day2_2.jpg" alt="호안끼엠 응옥선 사당 앞 기념 사진" data-caption="12월 2일 밤 · 호안끼엠 응옥선 사당(Đền Ngọc Sơn) · 붉은 기둥과 큰 북 앞">
+        <figcaption>불빛이 켜진 응옥선 사당의 붉은 기둥과 큰 북 앞에서</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day3" class="entry">
+    <span class="entry-date">Day 3 · 12월 3일 (목)</span>
+    <h2>삼성 R&amp;D 센터 방문과 하이디라오 수타면 쇼</h2>
+    <p>셋째 날에는 Hoca님이 근무하는 <strong>삼성 R&amp;D 센터(Samsung R&amp;D Center Vietnam)</strong>에 선배님 가족이 방문해, 1층 로비의 대형 전광판 앞에서 뜻깊은 기념사진을 남겼습니다. 저녁에는 <strong>하이디라오(Haidilao)</strong>에서 <strong>마라탕·토마토탕 등 3가지 탕</strong>으로 푸짐하게 식사하며, 눈앞에서 펼쳐진 유쾌한 <strong>수타면 쇼</strong>에 모두가 기뻐하고 즐거워했던 밤이었습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/day3_1.jpg" alt="삼성 R&amp;D 센터 1층 로비 전광판 앞 단체 사진" data-caption="12월 3일 · 삼성 R&amp;D 센터 1층 로비 전광판 앞 · 선배님 가족 방문 기념사진">
+        <figcaption>근무지인 삼성 R&amp;D 센터 1층 로비에 방문한 선배 가족과 함께</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day3_2.jpg" alt="하이디라오 수타면 쇼를 보는 모습" data-caption="12월 3일 밤 · 하이디라오(Haidilao) · 마라탕·토마토탕 등 3가지 탕과 수타면 쇼">
+        <figcaption>하이디라오에서 마라탕·토마토탕과 함께 즐긴 유쾌한 수타면 쇼</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day4" class="entry">
+    <span class="entry-date">Day 4 · 12월 4일 (금)</span>
+    <h2>퍼 10 리꾸옥수부터 기찻길 거리, 37번가 반쎄오까지</h2>
+    <p>따님까지 합류해 완전체로 모인 넷째 날은 오전부터 밤까지 하노이의 매력을 가장 촘촘하게 누빈 하루였습니다. 아침에는 <strong>퍼 10 리꾸옥수(Phở 10 Lý Quốc Sư)</strong>에서 매운 고추와 마늘을 넣고 <strong>꿔이(Quẩy, 튀김빵)</strong>까지 곁들여 먹으며 "먹어본 쌀국수 중에 제일 맛있다"는 감탄이 터져 나왔습니다. 오후에는 <strong>분보남보 박프엉(Bún bò Nam Bộ Bách Phương)</strong>에서 비빔쌀국수로 든든히 배를 채우고, <strong>하노이 기찻길 거리(Phố đường tàu)</strong>를 걸으며(기차는 못 봤지만) 특유의 분위기와 멋진 사진에 모두가 즐거워했습니다. 저녁에는 지앙보 롯데센터 <strong>37번가(37th Street)</strong>에서 바삭한 <strong>반쎄오</strong>를 비롯한 다양한 베트남 요리를 맛있게 나누었습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/day4_1.jpg" alt="퍼 10 리꾸옥수 앞 단체 셀카" data-caption="12월 4일 오전 · 퍼 10 리꾸옥수(Phở 10 Lý Quốc Sư) · 따님 합류 후 다섯 명이 함께">
+        <figcaption>퍼 10 리꾸옥수 앞에서 — 매운 고추·마늘·꿔이를 곁들인 인생 쌀국수</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day4_2.jpg" alt="분보남보 박프엉 비빔쌀국수 식사" data-caption="12월 4일 낮 · 분보남보 박프엉(Bún bò Nam Bộ Bách Phương) · 비빔쌀국수">
+        <figcaption>분보남보 박프엉에서 다섯 명이 함께한 든든한 비빔쌀국수 점심</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day4_3.jpg" alt="하노이 기찻길 거리에서 선배님 가족 사진" data-caption="12월 4일 오후 · 하노이 기찻길 거리(Phố đường tàu) · 선배님 가족">
+        <figcaption>반짝이는 기찻길 거리에서 선배님 가족과 남긴 멋진 기념사진</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day4_4.jpg" alt="지앙보 롯데센터 37번가 저녁 식사" data-caption="12월 4일 밤 · 지앙보 롯데센터 37번가(37th Street) · 반쎄오와 베트남 요리">
+        <figcaption>37번가에서 반쎄오와 베트남 요리를 나누며 마무리한 금요일 밤</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day5" class="entry highlight">
+    <span class="entry-date">Day 5 · 12월 5일 (토) · 여행의 하이라이트</span>
+    <h2>FLC 하롱베이 골프 라운딩과 탑 오브 하노이 야경 ⛳</h2>
+    <p>이번 여행의 하이라이트인 토요일에는 <strong>FLC 하롱베이 골프장(Sân Golf FLC Hạ Long)</strong>에서 라운딩을 즐겼습니다. 여러 홀에서 하롱베이의 섬들을 한눈에 내려다보며 골프를 칠 수 있어 기분이 최고였고, 수묵화 같은 배경 덕분에 사진도 많이 찍으며 소중한 추억을 가득 쌓았습니다.</p>
+    <p>라운딩 후에는 근처 맛집 <strong>홍한 3(Nhà hàng Hồng Hạnh 3)</strong>에서 푸짐한 <strong>해산물 요리</strong>를 시켜(대부분 너무 맛있었지만 양이 많아 조금 남길 정도로) 배불리 먹었고, 하노이로 돌아온 밤에는 롯데센터 <strong>탑 오브 하노이(Top of Hanoi)</strong> 테라스에서 반짝이는 시내 야경을 바라보며 완벽한 토요일을 마무리했습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/day5_1.jpg" alt="FLC 하롱베이 골프장 네 분 기념사진" data-caption="12월 5일 오전 · FLC 하롱베이 골프장(Sân Golf FLC Hạ Long) · 하롱베이 섬들을 배경으로">
+        <figcaption>여러 홀에서 하롱베이 섬들이 펼쳐진 FLC 하롱베이 골프장</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day5_2.jpg" alt="FLC 하롱베이 골프장 다섯 분 단체 사진" data-caption="12월 5일 오전 · FLC 하롱베이 골프장 · 다섯 명이 함께 남긴 추억의 단체 컷">
+        <figcaption>멋진 풍경 덕에 사진도 추억도 가득 쌓은 페어웨이 단체 사진</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day5_3.jpg" alt="홍한 3 해산물 식당 식사" data-caption="12월 5일 오후 · 홍한 3(Nhà hàng Hồng Hạnh 3) · 해산물 요리">
+        <figcaption>라운딩 후 홍한 3에서 푸짐하게 시켜 먹은 해산물 요리</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day5_4.jpg" alt="탑 오브 하노이 루프탑 테라스" data-caption="12월 5일 밤 · 롯데센터 탑 오브 하노이(Top of Hanoi) · 하노이 시내 야경">
+        <figcaption>탑 오브 하노이 테라스에서 내려다본 하노이 도심 야경</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day6" class="entry">
+    <span class="entry-date">Day 6 · 12월 6일 (일)</span>
+    <h2>오바마 분짜와 팀호완 딤섬, 롯데호텔 하노이 망고 빙수</h2>
+    <p>주말에는 다시 하노이 시내에서 여유로운 미식 코스를 이어갔습니다. 낮에는 유명한 <strong>분짜 흐엉리엔(Bún Chả Hương Liên, 오바마 분짜)</strong>에서 다섯 명이 나란히 앉아 분짜와 넴을 맛있게 즐겼고, 저녁에는 롯데호텔 하노이의 <strong>팀호완(Tim Ho Wan)</strong>에 들러 따끈한 딤섬을 나누어 먹었습니다. 이어 <strong>롯데호텔 하노이 라운지</strong>로 자리를 옮겨 크리스마스 트리가 그려진 창가 야경을 바라보며 달콤한 <strong>망고 빙수</strong>로 일요일 밤을 마무리했습니다.</p>
+    <div class="gallery cols-3">
+      <figure class="photo-card">
+        <img src="photos/day6_1.jpg" alt="분짜 흐엉리엔(오바마 분짜)에서 다섯 명" data-caption="12월 6일 낮 · 분짜 흐엉리엔(오바마 분짜) · 분짜와 넴">
+        <figcaption>오바마 분짜(흐엉리엔)에서 다섯 명이 맛있게 즐긴 주말 점심</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day6_timhowan.jpg" alt="롯데호텔 하노이 팀호완 딤섬 식사" data-caption="12월 6일 저녁 · 팀호완(Tim Ho Wan) 롯데호텔 하노이점 · 딤섬">
+        <figcaption>팀호완(Tim Ho Wan)에서 다섯 명이 함께 나눈 따끈한 딤섬 저녁</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day6_2.jpg" alt="롯데호텔 하노이 라운지 망고 빙수" data-caption="12월 6일 저녁 · 롯데호텔 하노이 라운지 · 망고 빙수">
+        <figcaption>롯데호텔 하노이 라운지에서 창가 야경과 함께한 달콤한 망고 빙수</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="day7" class="entry">
+    <span class="entry-date">Day 7 · 12월 7일 (월) 저녁</span>
+    <h2>MẸT 4 짜까와 스카이라인 하노이에서의 마지막 티타임</h2>
+    <p>따님이 먼저 출발한 뒤 네 명이서 맞이한 6박 7일 여행의 마지막 날 저녁. 고풍스러운 분위기의 <strong>MẸT 4(MẸT Vietnamese restaurant 4)</strong>에서 하노이 전통 <strong>가물치 요리 짜까(Chả Cá)</strong>를 특이하고 맛있게 즐겼습니다. 이어 바로 옆 <strong>스카이라인 하노이(Skyline Hanoi)</strong> 루프탑에 올라 호안끼엠 야경 아래 따뜻한 티타임을 가지며, 일주일간의 여행을 되짚고 이런저런 이야기를 나누며 즐겁게 하노이 여행을 마무리했습니다.</p>
+    <div class="gallery cols-2">
+      <figure class="photo-card">
+        <img src="photos/day7_1.jpg" alt="MẸT 4 짜까 식사" data-caption="12월 7일 저녁 · MẸT 4 · 하노이 전통 가물치 요리 짜까(Chả Cá)">
+        <figcaption>MẸT 4에서 맛본 특이하고 맛있었던 가물치 요리 짜까(Chả Cá)</figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="photos/day7_2.jpg" alt="스카이라인 하노이 루프탑 카페 티타임" data-caption="12월 7일 밤 · 스카이라인 하노이(Skyline Hanoi) 루프탑 · 마지막 티타임">
+        <figcaption>스카이라인 하노이 루프탑에서 여행을 마무리하며 나눈 따뜻한 티타임</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="pickleball" class="entry">
+    <span class="entry-date">특별한 체험 · 하노이의 아침 코트</span>
+    <h2>선배 가족의 첫 피클볼 체험, 세 번이나 이어진 즐거움 🏓</h2>
+    <p>이번 하노이 여행에서 빼놓을 수 없는 또 하나의 추억은 바로 <strong>피클볼</strong>이었습니다. 선배 가족들은 하노이에 와서 처음으로 피클볼을 체험해 보았는데, 처음 접하는 스포츠인데도 금세 코트 위 분위기에 녹아들며 즐거워했습니다.</p>
+    <p>특히 선배님은 피클볼의 매력에 푹 빠지셔서 여행 기간 동안 무려 <strong>세 번 정도</strong>나 라켓을 잡고 공을 주고받으며 정말 재미있어하셨습니다. 아침 공기를 마시며 함께 땀 흘리고 웃었던 코트 위의 시간 역시 이번 여행을 더욱 특별하게 만들어 준 소중한 기억입니다.</p>
+  </section>
+
+  <div class="closing-box">
+    <p>공항에서 건넨 작은 꽃다발 한 다발로 시작해, 하노이 구시가지의 정겨운 골목과 로컬 맛집, 하노이 코트에서의 첫 피클볼 체험과 하롱베이의 웅장한 절경 속 골프 라운딩, 그리고 마지막 밤 스카이라인 하노이 루프탑의 티타임까지. 사랑하는 선배 가족들과 함께여서 더욱 따뜻하고 풍성했던 2026년 12월의 하노이 여행이었습니다.</p>
+    <p class="closing-note">※ 2026년 12월 1일 저녁 ~ 12월 7일 저녁 사이에 촬영된 Google 포토 기록을 바탕으로 구성했으며, 12월 7일 저녁 이후의 사진은 제외했습니다.</p>
+  </div>
+
+  <div class="reaction-bar">
+    <button type="button" class="btn btn-like" id="likeBtn">
+      <span id="likeHeart">♡</span>
+      <span>좋아요</span>
+      <span id="likeCount">0</span>
+    </button>
+    <a class="btn btn-edit" href="prompt:하노이 여행기 블로그에서 수정하고 싶은 부분이 있어요: ">글·사진 수정 요청하기</a>
+  </div>
+
+  <section class="guestbook" aria-label="여행 한 줄 메모">
+    <h3>여행 한 줄 메모 · 방명록</h3>
+    <form class="gb-form" id="gbForm">
+      <input class="gb-input" id="gbAuthor" type="text" placeholder="이름 (예: Hoca, 선배님)" maxlength="24">
+      <div class="gb-row">
+        <input class="gb-input" id="gbText" type="text" placeholder="기억에 남는 순간이나 한마디를 남겨 보세요" maxlength="160" required>
+        <button class="gb-submit" type="submit">남기기</button>
+      </div>
+    </form>
+    <div class="gb-list" id="gbList"></div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="lb-close" id="lbClose" aria-label="닫기">✕</button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCaption"></div>
+  <div class="lb-controls">
+    <button type="button" class="lb-nav" id="lbPrev">이전</button>
+    <button type="button" class="lb-nav" id="lbNext">다음</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Sticky nav active state
+  const pills = Array.from(document.querySelectorAll('.day-pill'));
+  const sections = pills.map(p => document.querySelector(p.getAttribute('href'))).filter(Boolean);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        pills.forEach(p => p.classList.toggle('active', p.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Lightbox for all blog photos
+  const allImgs = Array.from(document.querySelectorAll('.hero-cover img, .photo-card img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCaption = document.getElementById('lbCaption');
+  let currentIdx = 0;
+
+  function openLb(idx) {
+    currentIdx = (idx + allImgs.length) % allImgs.length;
+    const target = allImgs[currentIdx];
+    lbImg.src = target.getAttribute('src');
+    lbImg.alt = target.getAttribute('alt') || '';
+    lbCaption.textContent = target.dataset.caption || target.getAttribute('alt') || '';
+    lb.classList.add('open');
+  }
+
+  allImgs.forEach((img, i) => {
+    img.addEventListener('click', () => openLb(i));
+  });
+
+  document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+  document.getElementById('lbPrev').addEventListener('click', () => openLb(currentIdx - 1));
+  document.getElementById('lbNext').addEventListener('click', () => openLb(currentIdx + 1));
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb) lb.classList.remove('open');
+  });
+
+  // Like button (individual keys in localStorage)
+  const likeBtn = document.getElementById('likeBtn');
+  const likeHeart = document.getElementById('likeHeart');
+  const likeCountEl = document.getElementById('likeCount');
+
+  function renderLike() {
+    const count = parseInt(localStorage.getItem('blog_likes_count') || '0', 10);
+    const liked = localStorage.getItem('blog_liked') === '1';
+    likeCountEl.textContent = String(count);
+    likeBtn.classList.toggle('liked', liked);
+    likeHeart.textContent = liked ? '♥' : '♡';
+  }
+
+  likeBtn.addEventListener('click', () => {
+    const count = parseInt(localStorage.getItem('blog_likes_count') || '0', 10);
+    const liked = localStorage.getItem('blog_liked') === '1';
+    if (liked) {
+      localStorage.setItem('blog_liked', '0');
+      localStorage.setItem('blog_likes_count', String(Math.max(0, count - 1)));
+    } else {
+      localStorage.setItem('blog_liked', '1');
+      localStorage.setItem('blog_likes_count', String(count + 1));
+    }
+    renderLike();
+  });
+  renderLike();
+
+  // Guestbook (one key per note: gb_note_<ts>)
+  const gbForm = document.getElementById('gbForm');
+  const gbAuthor = document.getElementById('gbAuthor');
+  const gbText = document.getElementById('gbText');
+  const gbList = document.getElementById('gbList');
+
+  function renderNotes() {
+    const notes = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('gb_note_')) {
+        try {
+          notes.push({ key: k, data: JSON.parse(localStorage.getItem(k)) });
+        } catch (_) {}
+      }
+    }
+    notes.sort((a, b) => (b.data.ts || 0) - (a.data.ts || 0));
+    gbList.innerHTML = '';
+    if (notes.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.color = 'var(--text-muted)';
+      empty.style.fontSize = '14px';
+      empty.textContent = '아직 남겨진 메모가 없어요. 첫 한마디를 남겨 보세요.';
+      gbList.appendChild(empty);
+      return;
+    }
+    notes.forEach(({ key, data }) => {
+      const item = document.createElement('div');
+      item.className = 'gb-item';
+
+      const body = document.createElement('div');
+      body.className = 'gb-item-body';
+
+      const head = document.createElement('div');
+      const author = document.createElement('span');
+      author.className = 'gb-author';
+      author.textContent = data.author || '익명';
+      const time = document.createElement('span');
+      time.className = 'gb-time';
+      time.textContent = data.date || '';
+      head.appendChild(author);
+      head.appendChild(time);
+
+      const text = document.createElement('p');
+      text.className = 'gb-text';
+      text.textContent = data.text || '';
+
+      body.appendChild(head);
+      body.appendChild(text);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'gb-del';
+      del.setAttribute('aria-label', '메모 삭제');
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        localStorage.removeItem(key);
+        renderNotes();
+      });
+
+      item.appendChild(body);
+      item.appendChild(del);
+      gbList.appendChild(item);
+    });
+  }
+
+  gbForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = gbText.value.trim();
+    if (!text) return;
+    const author = gbAuthor.value.trim() || 'Hoca';
+    const ts = Date.now();
+    const d = new Date(ts);
+    const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('gb_note_' + ts, JSON.stringify({ author, text, date, ts }));
+    gbText.value = '';
+    renderNotes();
+  });
+
+  renderNotes();
+})();
+</script>
+</body>
+</html>
