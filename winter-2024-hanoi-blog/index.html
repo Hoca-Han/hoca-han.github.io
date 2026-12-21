@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>24년겨울 하노이 방문기</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-soft: #EFECE4;
+    --ink: #1C231F;
+    --ink-soft: #4A554E;
+    --muted: #76807A;
+    --accent: #1E4D3B;
+    --accent-warm: #A86B2D;
+    --accent-soft: #E5ECE8;
+    --border: rgba(28, 35, 31, 0.10);
+    --shadow: 0 10px 28px rgba(20, 32, 25, 0.08);
+    --radius: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614;
+      --surface: #1A201D;
+      --surface-soft: #232B27;
+      --ink: #EDF1EE;
+      --ink-soft: #B8C2BC;
+      --muted: #849089;
+      --accent: #5FA88A;
+      --accent-warm: #D59B58;
+      --accent-soft: rgba(95, 168, 138, 0.14);
+      --border: rgba(237, 241, 238, 0.10);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 18px calc(56px + env(safe-area-inset-bottom));
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    margin: 18px 0 24px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: #16241D;
+  }
+
+  .hero img {
+    display: block;
+    width: 100%;
+    height: clamp(240px, 42vw, 400px);
+    object-fit: cover;
+    object-position: center 45%;
+    filter: brightness(0.76);
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 26px 24px;
+    background: linear-gradient(180deg, rgba(16, 26, 21, 0.08) 0%, rgba(16, 26, 21, 0.80) 100%);
+    color: #FFFFFF;
+  }
+
+  .hero-date {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #E7D2B5;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-family: 'Hahmlet', serif;
+    font-size: clamp(24px, 4.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Quick Nav */
+  .day-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 14px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .day-nav::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .day-pill:active { transform: scale(0.97); }
+  .day-pill strong { color: var(--accent); margin-right: 6px; }
+
+  /* Intro Card */
+  .prologue {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .prologue h2 {
+    margin: 0 0 10px;
+    font-family: 'Hahmlet', serif;
+    font-size: 19px;
+    color: var(--accent);
+  }
+
+  .prologue p {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-item {
+    background: var(--surface-soft);
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+  }
+  .meta-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* Day Section */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-badge {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-warm);
+  }
+
+  .day-title {
+    margin: 4px 0 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 21px;
+    line-height: 1.35;
+    width: 100%;
+  }
+
+  .story {
+    margin: 0 0 16px;
+    font-size: 15.5px;
+    color: var(--ink-soft);
+  }
+
+  .route-note {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  /* Photo Grid */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .photo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .photo-item {
+    margin: 0;
+    background: var(--surface-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .photo-item:active { transform: scale(0.985); }
+
+  .photo-item.wide {
+    grid-column: 1 / -1;
+  }
+
+  .photo-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 460px;
+    object-fit: cover;
+  }
+
+  .photo-item figcaption {
+    padding: 10px 13px 12px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .photo-item figcaption strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  /* Epilogue & Actions */
+  .footer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .footer-card p {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+  }
+
+  .edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 14, 12, 0.92);
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  .lightbox-cap {
+    margin-top: 12px;
+    color: #E5EAE7;
+    font-size: 14px;
+    text-align: center;
+    max-width: 640px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="photos/day4_1_phoenix_group.jpg" alt="피닉스 CC 기암절벽 앞 8인 드라이버 세리머니">
+      <div class="hero-overlay">
+        <span class="hero-date">2024. 12. 20 (금) – 12. 24 (화) · 4박 5일</span>
+        <h1>24년겨울 하노이 방문기</h1>
+        <p>오상무님 · 규표님 · 형복님 · 재훈님과 함께한 닌빈 · 하롱베이 · 피닉스 CC 겨울 여행</p>
+      </div>
+    </header>
+
+    <nav class="day-nav" aria-label="일정 이동">
+      <a class="day-pill" href="#day1"><strong>Day 1</strong>공항 · 삼성 R&amp;D</a>
+      <a class="day-pill" href="#day2"><strong>Day 2</strong>짱안 GC · 항무아</a>
+      <a class="day-pill" href="#day3"><strong>Day 3</strong>하롱베이 · 카약</a>
+      <a class="day-pill" href="#day4"><strong>Day 4</strong>피닉스 CC · 만찬</a>
+      <a class="day-pill" href="#day5"><strong>Day 5</strong>마무리 · 출국</a>
+    </nav>
+
+    <section class="prologue">
+      <h2>프롤로그 · 겨울 하노이에서의 반가운 재회</h2>
+      <p>
+        선선한 겨울 바람이 불던 2024년 12월 하노이. 한국에서 반가운 손님들이 찾아왔습니다.
+        오상무님, 규표님, 형복님, 재훈님이 하노이 땅을 밟은 첫날부터 닌빈 짱안의 초록빛 필드와 보트 투어,
+        바다 위 기암절벽 사이를 누빈 하롱베이 카약, 그리고 피닉스 CC의 장쾌한 라운딩까지 꽉 채워 보낸 4박 5일의 기록입니다.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item"><span>방문 일정</span><strong>2024년 12월 20일 ~ 24일</strong></div>
+        <div class="meta-item"><span>함께한 분들</span><strong>오상무님 · 규표님 · 형복님 · 재훈님</strong></div>
+        <div class="meta-item"><span>주요 코스</span><strong>SRV · 짱안 · 항무아 · 하롱베이 · 피닉스 CC</strong></div>
+      </div>
+    </section>
+
+    <article class="day-card" id="day1">
+      <div class="day-head">
+        <span class="day-badge">DAY 1 · 12월 20일 (금)</span>
+        <h2 class="day-title">노이바이 공항 마중과 삼성 R&amp;D 센터 방문</h2>
+      </div>
+      <p class="story">
+        오후 1시 무렵 노이바이 국제공항 입국장(A1) 게이트를 나서던 반가운 얼굴들.
+        공항을 나서며 반갑게 인사를 나눈 뒤 곧장 하노이 시내 삼성 R&amp;D 센터 베트남(SRV) 사옥으로 향했습니다.
+        사옥 앞에서 기념사진을 남긴 뒤에는 꽌넴 분짜로 하노이 첫 식사를 즐기고, 마사지로 여독을 풀며 첫날 밤을 열었습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 노이바이 공항 입국 → 삼성 R&amp;D 센터(SRV) → 꽌넴(Quán Nem) · 마사지 → 꽌안응온 · 롯데 숙소
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day1_1_airport_arrival.jpg" alt="노이바이 공항 A1 입국장">
+          <figcaption><strong>노이바이 국제공항 A1 입국장</strong>카트를 밀고 입국장을 나서는 반가운 일행들 (13:16)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day1_3_srv_building.jpg" alt="삼성 R&amp;D 센터 베트남 사옥 앞 단체 사진">
+          <figcaption><strong>삼성 R&amp;D 센터(SRV) 사옥 앞</strong>하노이 첫 일정으로 들른 SRV 앞 기념사진 (13:55)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day1_2_airport_selfie.jpg" alt="노이바이 공항 앞 단체 셀카">
+          <figcaption><strong>노이바이 공항에서</strong>하노이 도착 직후 환하게 웃으며 남긴 첫 단체 셀카 (13:18)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day2">
+      <div class="day-head">
+        <span class="day-badge">DAY 2 · 12월 21일 (토)</span>
+        <h2 class="day-title">닌빈 짱안 CC 라운딩, 뱃놀이 그리고 항무아 정상</h2>
+      </div>
+      <p class="story">
+        둘째 날은 아침 일찍 닌빈으로 내려가 짱안 골프&amp;리조트(Tràng An Golf &amp; Resort)에서 첫 라운딩을 돌았습니다.
+        라운딩을 마친 오후에는 강물 위로 나룻배들이 줄지어 떠 있는 짱안 보트 투어를 즐기고,
+        가파른 돌계단을 올라 항무아(Hang Múa) 정상의 용 동상 앞에서 닌빈의 석회암 봉우리들을 한눈에 담았습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 짱안 골프&amp;리조트 라운딩 → 짱안 보트 투어 → 항무아(Hang Múa) 정상 전망대
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_1_trangan_gc.jpg" alt="짱안 골프 리조트 기념 셀카">
+          <figcaption><strong>짱안 골프&amp;리조트</strong>클럽하우스 앞 TRANG AN 심볼 앞에서 (12:16)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_2_trangan_boat.jpg" alt="짱안 보트 투어 선착장">
+          <figcaption><strong>짱안 보트 투어</strong>줄지어 떠 있는 나룻배와 산수를 배경으로 (14:02)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_3_hangmua_group.jpg" alt="항무아 정상 용 동상 셀카">
+          <figcaption><strong>항무아(Hang Múa) 정상</strong>바위 능선과 용 석상 옆에서 남긴 4인 셀카 (16:12)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day2_4_hangmua_photo.jpg" alt="항무아 정상에서 사진 찍는 모습">
+          <figcaption><strong>절경 담기</strong>아찔한 바위 위에서 닌빈 풍경을 카메라에 담는 순간 (16:14)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day3">
+      <div class="day-head">
+        <span class="day-badge">DAY 3 · 12월 22일 (일)</span>
+        <h2 class="day-title">하롱베이 유람선, 동굴 탐험과 바다 위 카약</h2>
+      </div>
+      <p class="story">
+        셋째 날은 하롱베이로 향했습니다. 웅장한 석회암 동굴 안을 걸어본 뒤 유람선 2층 초록빛 데크에 오르자,
+        베트남 20,000동 지폐 속 그림의 실제 모델인 딩흐엉 바위가 눈앞에 펼쳐졌습니다.
+        오후에는 직접 패들을 저어 바위섬 사이를 건너는 카약 체험까지 즐기고, 저녁엔 하노이로 돌아와 시원한 하노이 맥주와 함께 하루를 풀었습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 하롱베이 투어(동굴 · 유람선 · 카약 체험) → 하노이 복귀 후 저녁 식사
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_1_halong_cave.jpg" alt="하롱베이 동굴 탐방">
+          <figcaption><strong>하롱베이 석회암 동굴</strong>화려한 조명 아래 거대한 종유석을 올려다보며 (15:05)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_3_halong_kayak.jpg" alt="하롱베이 절벽 아래 카약 체험">
+          <figcaption><strong>바다 위 카약 체험</strong>웅장한 하롱베이 석회암 절벽 아래서 힘차게 노를 저으며 (15:58)</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day3_2_halong_deck.jpg" alt="하롱베이 유람선 데크">
+          <figcaption><strong>유람선 데크 &amp; 딩흐엉 바위</strong>오른쪽 바다 위 2만 동 지폐 속 바위를 배경으로 (15:44)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day3_4_halong_dinner.jpg" alt="투어 후 하노이 저녁 식사">
+          <figcaption><strong>저녁 식사와 하노이 맥주</strong>투어를 마치고 돌아와 나눈 따뜻한 저녁 자리 (20:56)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day4">
+      <div class="day-head">
+        <span class="day-badge">DAY 4 · 12월 23일 (월)</span>
+        <h2 class="day-title">피닉스 CC 절벽 라운딩과 8인의 마지막 밤 만찬</h2>
+      </div>
+      <p class="story">
+        여행의 하이라이트, ‘육지의 하롱베이’라 불리는 피닉스 CC(Phuong Hoang Luong) 라운딩 날입니다.
+        병풍처럼 솟은 거대한 바위산 아래 8명 전원이 드라이버를 하늘로 치켜든 단체 사진은 이번 여행의 베스트 컷이 되었습니다.
+        라운딩을 마친 저녁에는 하노이 시내 식당에 모두 둘러앉아 시원한 생맥주 잔을 부딪치며 마지막 밤의 아쉬움을 달랬습니다.
+      </p>
+      <div class="route-note">
+        <strong>일정 메모</strong> 호아빈 르엉선 피닉스 CC 라운딩 → 하노이 저녁 만찬
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day4_1_phoenix_group.jpg" alt="피닉스 CC 8인 드라이버 세리머니">
+          <figcaption><strong>피닉스 CC 8인 드라이버 세리머니</strong>거대한 기암절벽을 등지고 하나 된 모습 (11:26)</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day4_2_phoenix_four.jpg" alt="피닉스 CC 4인 라운딩 기념사진">
+          <figcaption><strong>티박스 4인 기념컷</strong>겨울 햇살 아래 어깨동무하며 남긴 라운딩 기록</figcaption>
+        </figure>
+        <figure class="photo-item" onclick="openLb(this)">
+          <img src="photos/day4_3_phoenix_solo.jpg" alt="피닉스 CC 절경 앞 독사진">
+          <figcaption><strong>산수화 같은 페어웨이</strong>안개 낀 바위산을 배경으로 한 컷</figcaption>
+        </figure>
+        <figure class="photo-item wide" onclick="openLb(this)">
+          <img src="photos/day4_4_dinner_cheers.jpg" alt="하노이 저녁 만찬 8인 건배">
+          <figcaption><strong>마지막 밤 건배</strong>4박 5일 일정을 마무리하며 8명이 함께 들어 올린 잔 (17:56)</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="day-card" id="day5">
+      <div class="day-head">
+        <span class="day-badge">DAY 5 · 12월 24일 (화)</span>
+        <h2 class="day-title">아침 인사와 귀국길 배웅</h2>
+      </div>
+      <p class="story" style="margin-bottom:0;">
+        크리스마스이브 아침, 롯데 레지던스에서 조식을 함께한 뒤 노이바이 공항으로 향하며 4박 5일의 알찬 겨울 하노이 여정을 마쳤습니다.
+        함께 걸었던 닌빈의 돌계단과 하롱베이의 물결, 그리고 피닉스 CC의 웃음소리가 오래도록 기억에 남을 방문기였습니다.
+      </p>
+    </article>
+
+    <footer class="footer-card">
+      <p>사진 설명에 넣을 에피소드나 동행분들의 호칭·식당 이름 중 다듬고 싶은 부분이 있으면 말씀해 주세요.</p>
+      <a class="edit-btn" href="prompt:24년겨울 하노이 방문기에서 수정하고 싶은 부분 알려드릴게요.">수정 요청하기</a>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lb" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+
+  <script>
+    function openLb(fig) {
+      const img = fig.querySelector('img');
+      const cap = fig.querySelector('figcaption');
+      document.getElementById('lb-img').src = img.src;
+      document.getElementById('lb-cap').innerText = cap ? cap.innerText.replace(/\n+/g, ' · ') : '';
+      document.getElementById('lb').classList.add('open');
+    }
+  </script>
+</body>
+</html>
