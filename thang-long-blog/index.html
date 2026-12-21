@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>탕롱 황성 (Hoàng thành Thăng Long) 산책기</title>
+<style>
+/*
+  [A look of its own — 3가지 구상]
+  1. 황성의 누런 석회벽(황실 담장색)과 붉은 기와, 이끼 낀 석조 아치의 질감
+  2. 1,300년 지층이 겹겹이 쌓인 고고학 발굴 노트와 유물 라벨 카드
+  3. 비 갠 뒤 바딘 광장 대리석 바닥에 비친 황금빛 아치와 밤의 깃발 탑 조명
+
+  [선택]
+  1번 '황성의 누런 석회벽과 단청, 고풍스러운 역사 아카이브'를 선택한다.
+  - 바탕색: 햇살 머금은 황실 담장 석회색 (#F6F1E7), 보조면 (#EDE4D3)
+  - 다크모드: 밤의 하노이 깃발 탑 조명이 비치는 먹색 (#161411), 보조면 (#211D18)
+  - 포인트: 단청 테라코타(#9E3324) + 황실 금박(#B8862D)
+  - 서체: 본문·제목 Hahmlet (책자·역사 아카이브 감성), 보조 UI Pretendard
+*/
+
+:root {
+  --bg: #F6F1E7;
+  --surface: #FDFBF7;
+  --surface-alt: #EDE4D3;
+  --ink: #241F1A;
+  --ink-muted: #655B50;
+  --accent: #9E3324;
+  --gold: #B8862D;
+  --gold-soft: rgba(184, 134, 45, 0.14);
+  --accent-soft: rgba(158, 51, 36, 0.10);
+  --border: rgba(36, 31, 26, 0.12);
+  --shadow: 0 8px 28px rgba(36, 31, 26, 0.08);
+  --ref-badge-bg: #2E4A3E;
+  --ref-badge-ink: #F4F8F6;
+  --mine-badge-bg: #9E3324;
+  --mine-badge-ink: #FFFDF9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161411;
+    --surface: #211D18;
+    --surface-alt: #2A241E;
+    --ink: #F2ECE1;
+    --ink-muted: #B0A596;
+    --accent: #D66452;
+    --gold: #DFB05A;
+    --gold-soft: rgba(223, 176, 90, 0.16);
+    --accent-soft: rgba(214, 100, 82, 0.15);
+    --border: rgba(242, 236, 225, 0.12);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --ref-badge-bg: #3C6352;
+    --ref-badge-ink: #EEF5F1;
+    --mine-badge-bg: #C44A37;
+    --mine-badge-ink: #FFFDF9;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Hahmlet', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0 0 calc(40px + env(safe-area-inset-bottom)) 0;
+  line-height: 1.72;
+  overflow-x: hidden;
+}
+
+/* Top Hero */
+.hero {
+  position: relative;
+  min-height: 54vh;
+  max-height: 540px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #1C1814;
+}
+
+.hero img.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.72;
+  filter: saturate(1.05);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(22,19,16,0.18) 0%, rgba(22,19,16,0.45) 55%, rgba(22,19,16,0.92) 100%);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 36px 22px 28px;
+  color: #FAF6EE;
+}
+
+.hero-date {
+  display: inline-block;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #E8C57B;
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  color: rgba(250, 246, 238, 0.88);
+  max-width: 620px;
+}
+
+/* Sticky Nav */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-scroll {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-scroll::-webkit-scrollbar { display: none; }
+
+.nav-pill {
+  flex: 0 0 auto;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.nav-pill:hover, .nav-pill.active {
+  background: var(--accent);
+  color: #FFFDF9;
+  border-color: var(--accent);
+}
+
+/* Main container */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 18px 0;
+}
+
+/* Quick Fact Strip */
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.fact-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.fact-label {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.fact-val {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Section */
+section.chapter {
+  margin-bottom: 44px;
+  scroll-margin-top: 66px;
+}
+
+.chapter-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 8px;
+}
+
+.chapter-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.chapter-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 3.6vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prose {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
+.prose strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Photo Grid & Cards */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+@media (min-width: 680px) {
+  .photo-grid.two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.photo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-card.featured {
+  grid-column: 1 / -1;
+}
+
+.photo-frame {
+  position: relative;
+  width: 100%;
+  background: #1B1814;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.photo-frame:hover img {
+  transform: scale(1.02);
+}
+
+.photo-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+
+.badge-mine {
+  background: var(--mine-badge-bg);
+  color: var(--mine-badge-ink);
+}
+
+.badge-ref {
+  background: var(--ref-badge-bg);
+  color: var(--ref-badge-ink);
+}
+
+.photo-body {
+  padding: 14px 16px 16px;
+}
+
+.photo-title {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.photo-desc {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-muted);
+}
+
+/* History Timeline */
+.timeline {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 18px 8px;
+  margin: 18px 0 24px;
+}
+
+.tl-item {
+  position: relative;
+  padding-left: 22px;
+  padding-bottom: 16px;
+  border-left: 2px solid var(--gold);
+}
+
+.tl-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 8px;
+}
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+}
+
+.tl-era {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tl-text {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+/* Info Box */
+.tip-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.tip-box h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.tip-list {
+  margin: 0;
+  padding-left: 18px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+/* Action Footer */
+.action-bar {
+  margin-top: 34px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.action-note {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.btn-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #FFFDF9;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(12, 10, 8, 0.94);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+}
+
+.lightbox.open { display: flex; }
+
+.lb-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.lb-img {
+  max-width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.lb-caption {
+  margin-top: 14px;
+  max-width: 680px;
+  text-align: center;
+  color: #F3EDE2;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lb-nav {
+  margin-top: 12px;
+  display: flex;
+  gap: 14px;
+}
+
+.lb-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-bg" src="photos/tl_04.jpg" alt="탕롱 황성 단문 정면 전경">
+  <div class="hero-inner">
+    <span class="hero-date">2026. 12. 20. 일요일 · 하노이 바딘구</span>
+    <h1>탕롱 황성(Hoàng thành Thăng Long) 산책기</h1>
+    <p class="hero-sub">레닌 공원을 지나 천년의 황성 단문에 오르고, 바딘의 영웅 열사 기념비까지 걸었던 일요일 낮의 기록과 탕롱 황성 이야기</p>
+  </div>
+</header>
+
+<nav class="nav-wrap" aria-label="목차">
+  <div class="nav-scroll">
+    <a class="nav-pill" href="#sec-intro">1. 레닌 공원·입장</a>
+    <a class="nav-pill" href="#sec-doanmon">2. 단문(Đoan Môn)</a>
+    <a class="nav-pill" href="#sec-history">3. 천년의 역사</a>
+    <a class="nav-pill" href="#sec-ref">4. 핵심 유적(참고)</a>
+    <a class="nav-pill" href="#sec-memorial">5. 영웅 열사 기념비</a>
+    <a class="nav-pill" href="#sec-tips">관람 팁</a>
+  </div>
+</nav>
+
+<main class="container">
+
+  <div class="fact-strip">
+    <div class="fact-box">
+      <div class="fact-label">유네스코 세계문화유산</div>
+      <div class="fact-val">2010년 등재 (제1328호)</div>
+    </div>
+    <div class="fact-box">
+      <div class="fact-label">방문 일시</div>
+      <div class="fact-val">2026.12.20 11:56 ~ 13:13</div>
+    </div>
+    <div class="fact-box">
+      <div class="fact-label">성인 입장료</div>
+      <div class="fact-val">100,000 VND (통합권)</div>
+    </div>
+    <div class="fact-box">
+      <div class="fact-label">사진 구성</div>
+      <div class="fact-val">직접 촬영 12장 · 참고 6장</div>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <section id="sec-intro" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">01</span>
+      <h2>레닌 공원을 지나 황성 안으로</h2>
+    </div>
+    <p class="prose">
+      일요일 정오 무렵, 탕롱 황성 남쪽 건너편 <strong>레닌 공원(Vườn hoa Lê Nin)</strong>을 지나며 산책을 시작했다. 1985년 세워진 레닌 동상 뒤편은 19세기 말까지 응우옌 왕조의 코끼리를 목욕시키던 '코끼리 연못'이 있던 자리이자, 지금은 하노이 시민들이 한가롭게 쉬어가는 공원이다.
+    </p>
+    <p class="prose">
+      디엔비엔푸 거리를 건너 <strong>100,000동짜리 통합 입장권</strong>을 끊어 들어섰다. 1번 하노이 깃발 탑부터 9번 북문까지 이어지는 탕롱 황성 전체 안내 지도판 앞에서 오늘 걸을 동선을 한눈에 확인했다.
+    </p>
+
+    <div class="photo-grid two-col">
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="0">
+          <img src="photos/tl_01.jpg" alt="레닌 공원 레닌 동상">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 11:56</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">레닌 공원(Vườn hoa Lê Nin) 동상</h3>
+          <p class="photo-desc">탕롱 황성 남쪽 깃발 탑 바로 맞은편에 서 있는 5.2m 높이의 청동 레닌 동상(V.I. LÊ-NIN). 황성으로 들어가기 전 들르는 대표적인 길목이다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="1">
+          <img src="photos/tl_02.jpg" alt="탕롱 황성 입장권">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:06</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">탕롱 황성 입장권 (100,000 VND)</h3>
+          <p class="photo-desc">황성 중심 구역뿐 아니라 황지우(Hoàng Diệu) 18번지 고고학 유적지, 51B 판딘풍(북문)까지 함께 둘러볼 수 있는 QR 통합 티켓.</p>
+        </div>
+      </article>
+
+      <article class="photo-card featured">
+        <div class="photo-frame" data-idx="2">
+          <img src="photos/tl_05.jpg" alt="탕롱 황성 안내 지도">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:08</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">탕롱 황성 전체 유적 안내도</h3>
+          <p class="photo-desc">① 하노이 깃발 탑(Kì Đài) → ② 단문(Đoan Môn) → ③ 전시실 → ④ T1 지하 작전 벙커 → ⑤ 낀티엔 궁 터 → ⑥ D67 건물과 벙커 → ⑦ 허우러우(후궁) → ⑧ 황지우 18번지 고고학 유적지 → ⑨ 북문(Cửa Bắc)까지 남북으로 곧게 뻗은 황실 중심축이 잘 표시돼 있다.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="sec-doanmon" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">02</span>
+      <h2>금성의 정문, 단문(Đoan Môn)에 오르다</h2>
+    </div>
+    <p class="prose">
+      입구를 지나면 시야가 탁 트인 넓은 잔디 광장 너머로 육중한 석조 성문 <strong>단문(Đoan Môn)</strong>이 모습을 드러낸다. 황제가 머물던 금지된 성, 즉 자금성(Cấm Thành)으로 들어가는 남쪽 정문이다.
+    </p>
+    <p class="prose">
+      단문 아래에는 다섯 개의 아치형 문이 나란히 뚫려 있는데, 가운데 가장 큰 문은 오직 황제만 지날 수 있었고 양옆의 문은 문무백관과 왕실 인사들이 위계에 따라 드나들었다. 돌계단을 밟고 2층 노란 누각에 올라서면 방금 걸어온 잔디 광장과 멀리 <strong>하노이 깃발 탑</strong>이 시원하게 한눈에 들어온다.
+    </p>
+
+    <div class="photo-grid two-col">
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="3">
+          <img src="photos/tl_03.jpg" alt="단문 앞 잔디 광장 셀카">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:07</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">단문 광장에서 첫 인증</h3>
+          <p class="photo-desc">푸른 잔디 광장 뒤로 단문과 노란 2층 누각이 보이는 자리에서 남긴 셀카. 한낮인데도 차분하고 시원한 초겨울 하노이 날씨였다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="4">
+          <img src="photos/tl_04.jpg" alt="단문 정면 전경">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:07</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">단문 정면과 현대의 하노이</h3>
+          <p class="photo-desc">수백 년 된 석조 성문과 황실 누각 너머 오른쪽 멀리로 현대 하노이의 상징인 롯데센터 빌딩이 살짝 얼굴을 내밀고 있다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="5">
+          <img src="photos/tl_06.jpg" alt="단문 서측 정원과 등롱">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:11</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">정원과 황금 등롱 트리</h3>
+          <p class="photo-desc">단문 앞 화단과 노란 등롱 장식. 성벽의 묵직한 회색 돌과 황실 고유의 노란빛 회벽이 어우러져 고즈넉하다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="6">
+          <img src="photos/tl_07.jpg" alt="단문 5개 아치 문">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:12</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">다섯 개의 아치 문</h3>
+          <p class="photo-desc">가까이서 본 단문. 15세기 후레 왕조 때 지어진 기반 위에 19세기 응우옌 왕조 때 보수된 5개의 아치 문이 위엄을 지키고 있다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="7">
+          <img src="photos/tl_08.jpg" alt="광장 너머 깃발 탑">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:12</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">남쪽을 향해 바라본 광장</h3>
+          <p class="photo-desc">단문 앞에서 뒤를 돌아 남쪽 끝을 바라보면, 황성의 중심축 시작점인 하노이 깃발 탑이 푸른 나무들 사이로 솟아 있다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="8">
+          <img src="photos/tl_09.jpg" alt="단문 2층 누각 셀카">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:18</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">단문 2층 누각에서 내려다본 풍경</h3>
+          <p class="photo-desc">누각 난간 위에서 광장을 배경으로 한 컷. 옛 황실 사람들이 내려다보던 시선 그대로 광장이 펼쳐진다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card featured">
+        <div class="photo-frame" data-idx="9">
+          <img src="photos/tl_10.jpg" alt="아치형 창 너머 하노이 깃발 탑">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 12:18</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">아치 창 너머 액자에 담긴 깃발 탑</h3>
+          <p class="photo-desc">이번 산책의 베스트 컷. 단문 2층 누각의 둥근 아치 문틀이 자연스러운 액자가 되어, 초록 잔디 광장과 멀리 깃발 탑을 완벽한 대칭으로 담아냈다.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 3: History -->
+  <section id="sec-history" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">03</span>
+      <h2>한눈에 보는 탕롱 황성 1,300년</h2>
+    </div>
+    <p class="prose">
+      탕롱(Thăng Long, 승룡)은 <strong>‘하늘로 날아오르는 용’</strong>이라는 뜻이다. 1010년 리 왕조가 이곳에 도읍을 정한 이래, 7세기 대라성 시기부터 현대 베트남 인민군 사령부에 이르기까지 무려 13세기 동안 단절 없이 권력의 중심지 역할을 해온 유서 깊은 공간이다.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-era">7~9세기 · 대라성(Đại La)</div>
+        <div class="tl-text">당나라 안남도호부 시절 홍강 삼각주 지대에 쌓은 토성의 기반 위에 황성의 첫 역사가 시작됐다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-era">1010년 · 리(Lý) 왕조 천도 &amp; ‘탕롱’ 명명</div>
+        <div class="tl-text">리 태조가 호아르에서 대라성으로 수도를 옮기며 홍강 위로 황룡이 날아오르는 모습을 보고 ‘탕롱(Thăng Long)’이라 이름 붙였다. 외성(경성)·황성·자금성의 3중 성곽 체계를 완성했다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-era">13~18세기 · 쩐(Trần)·후레(Lê) 왕조의 전성기</div>
+        <div class="tl-text">특히 1428년 후레 왕조를 연 레 러이(레 태조)가 낀티엔 궁을 세우고 국보급 용 계단(1467년)을 조각하며 황성의 정점을 이루었다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-era">19세기 · 응우옌(Nguyễn) 왕조 &amp; 프랑스 식민기</div>
+        <div class="tl-text">수도가 후에(Huế)로 옮겨가면서 북부 행정 중심지가 되었고, 1805~1812년 북문과 하노이 깃발 탑이 세워졌다. 19세기 말 프랑스군이 궁궐 대부분을 철거하고 군 사령부 건물들을 지었다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-era">1954~2004년 · 베트남 전쟁 지휘 본부 (D67 벙커)</div>
+        <div class="tl-text">하노이 해방 후 2004년까지 베트남 인민군 총사령부로 쓰였으며, 미군 폭격에 대비한 T1·D67 지하 작전 벙커가 보존돼 있다.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-era">2010년 · 유네스코 세계문화유산 등재</div>
+        <div class="tl-text">2002년 황지우 18번지 발굴로 1,300년 지층이 세상에 드러났고, 탕롱 황성 1,000주년을 맞은 2010년 세계문화유산으로 등재됐다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Reference Photos -->
+  <section id="sec-ref" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">04</span>
+      <h2>함께 보면 좋은 황성의 핵심 유적 (참고 자료)</h2>
+    </div>
+    <p class="prose">
+      단문 안쪽과 황성 전역에는 직접 다 담아오지 못했거나 다음 산책 때 함께 이어 보기 좋은 핵심 유적들이 자리하고 있다. 탕롱 황성 보존센터의 공식 참고 사진으로 나머지 여섯 곳을 정리해 둔다.
+    </p>
+
+    <div class="photo-grid two-col">
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="10">
+          <img src="photos/ref_cotco.jpg" alt="하노이 깃발 탑 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">① 하노이 깃발 탑 (Cột cờ Hà Nội)</h3>
+          <p class="photo-desc">1812년 자롱 황제 때 세워진 높이 41.4m(탑 33.4m + 깃대 8m)의 팔각 탑. 프랑스 철거 때도 살아남았으며, 1954년 10월 10일 하노이 해방 직후 첫 국기 게양식이 열린 하노이의 상징이다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="11">
+          <img src="photos/ref_kinhthien.jpg" alt="낀티엔 궁 용 계단 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">⑤ 낀티엔 궁 터와 용 계단 (Điện Kính Thiên)</h3>
+          <p class="photo-desc">단문을 지나면 나오는 황성의 심장부. 1428년 건립된 정전은 1886년 파괴되어 터만 남았지만, 1467년 녹색 돌로 조각된 네 마리 돌용 계단은 후레 왕조 조각 예술의 백미로 꼽힌다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="12">
+          <img src="photos/ref_d67.jpg" alt="D67 건물과 벙커 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">⑥ D67 건물과 지하 작전 벙커</h3>
+          <p class="photo-desc">낀티엔 궁 뒤편 나무 숲 사이에 1967년 세워진 콘크리트 지휘 본부. 보 응우옌 지압 장군과 정치국이 베트남 전쟁의 주요 작전을 지휘하던 회의실과 지하 대피 벙커가 그대로 남아 있다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="13">
+          <img src="photos/ref_haulau.jpg" alt="허우러우 공주궁 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">⑦ 허우러우 (Hậu Lâu · 공주궁)</h3>
+          <p class="photo-desc">본래 ‘정북루(靜北樓)’라 불렸으며 황후와 공주, 궁녀들이 머물던 후궁 전각이다. 프랑스인들이 ‘여인들의 누각(Pagode des Dames)’이라 불렀고, 19세기 말 훼손된 뒤 복원되었다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="14">
+          <img src="photos/ref_18hd.jpg" alt="황지우 18번지 고고학 유적지 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">⑧ 황지우 18번지 고고학 유적지</h3>
+          <p class="photo-desc">2002년 새 국회의사당 착공 중 우연히 발견되어 베트남 최대 규모로 발굴된 구역. 지하 5m 깊이 안에 대라·리·쩐·레 왕조의 우물, 배수로, 연꽃 주춧돌이 층층이 살아 숨 쉰다.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="15">
+          <img src="photos/ref_bacmon.jpg" alt="북문 참고 사진">
+          <span class="photo-badge badge-ref">🏛️ 참고 자료 · 탕롱 황성</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">⑨ 북문 (Cửa Bắc · 정북문)</h3>
+          <p class="photo-desc">판딘풍 가로수길에 남아 있는 응우옌 왕조(1805년) 유일의 현존 성문. 외벽에는 1882년 프랑스군 공격 당시 맞은 포탄 자국 2개가 그대로 보존돼 있으며, 내부에는 항전 영웅들을 기리는 사당이 있다.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 5: Memorial -->
+  <section id="sec-memorial" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">05</span>
+      <h2>산책의 끝, 바딘 영웅 열사 기념비</h2>
+    </div>
+    <p class="prose">
+      황성 서쪽 바딘 광장과 박선(Bắc Sơn) 거리로 나오면 웅장한 백색 석조 탑 <strong>영웅 열사 기념비(Đài tưởng niệm các anh hùng liệt sĩ)</strong>가 시선을 사로잡는다. 1994년 세워진 이 기념비는 베트남 독립과 통일을 위해 목숨을 바친 영웅들을 기리는 곳이다. 비에 살짝 젖은 대리석 광장 바닥 위로 황금빛 아치가 데칼코마니처럼 비치며 일요일 낮 산책의 여운을 길게 남겼다.
+    </p>
+
+    <div class="photo-grid two-col">
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="16">
+          <img src="photos/tl_11.jpg" alt="영웅 열사 기념비 반영">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 13:13</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">대리석 광장에 비친 황금빛 아치</h3>
+          <p class="photo-desc">하얀 화강암 문과 황금빛 아치, 그리고 오른쪽 뒤로 베트남 국회의사당과 국기가 함께 어우러진 풍경.</p>
+        </div>
+      </article>
+
+      <article class="photo-card">
+        <div class="photo-frame" data-idx="17">
+          <img src="photos/tl_12.jpg" alt="영웅 열사 기념비 앞 셀카">
+          <span class="photo-badge badge-mine">📸 직접 촬영 · 13:13</span>
+        </div>
+        <div class="photo-body">
+          <h3 class="photo-title">산책을 마무리하며</h3>
+          <p class="photo-desc">약 1시간 20분 동안 천년의 황성부터 현대의 기념비까지 걸은 뒤 남긴 마지막 인증샷.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 6: Tips -->
+  <section id="sec-tips" class="chapter">
+    <div class="tip-box">
+      <h3>🧭 탕롱 황성 관람 &amp; 산책 팁</h3>
+      <ul class="tip-list">
+        <li><strong>운영 시간:</strong> 화~일요일 08:00 ~ 17:00 (월요일 휴관인 구역이 있으므로 주말 방문이 가장 좋음)</li>
+        <li><strong>입장권:</strong> 성인 100,000 VND (단문 입장권으로 18 Hoàng Diệu 고고학 유적지·북문까지 통합 입장 가능하므로 티켓을 버리지 말고 소지할 것)</li>
+        <li><strong>추천 코스:</strong> 레닌 공원 → 하노이 깃발 탑 → 단문(2층 누각 필수) → 낀티엔 궁 용 계단 → D67 벙커 → 허우러우 → 황지우 18번지 유적지 → 바딘 광장/열사 기념비</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="action-bar">
+    <p class="action-note">추가하고 싶은 감상이나 고치고 싶은 설명이 있으면 편하게 말씀해 주세요.</p>
+    <a class="btn-edit" href="prompt:탕롱 황성 블로그에서 수정하고 싶은 부분이 있어요: ">수정 요청하기</a>
+  </div>
+
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-close" id="lbClose" aria-label="닫기">×</button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCaption"></div>
+  <div class="lb-nav">
+    <button class="lb-btn" id="lbPrev">← 이전</button>
+    <button class="lb-btn" id="lbNext">다음 →</button>
+  </div>
+</div>
+
+<script>
+const photos = [
+  { src: 'photos/tl_01.jpg', cap: '[직접 촬영 · 11:56] 레닌 공원(Vườn hoa Lê Nin)의 레닌 동상' },
+  { src: 'photos/tl_02.jpg', cap: '[직접 촬영 · 12:06] 탕롱 황성 통합 입장권 (100,000 VND)' },
+  { src: 'photos/tl_05.jpg', cap: '[직접 촬영 · 12:08] 탕롱 황성 전체 유적 안내 지도' },
+  { src: 'photos/tl_03.jpg', cap: '[직접 촬영 · 12:07] 단문 앞 넓은 잔디 광장에서 첫 인증' },
+  { src: 'photos/tl_04.jpg', cap: '[직접 촬영 · 12:07] 단문 정면 전경과 멀리 보이는 롯데센터' },
+  { src: 'photos/tl_06.jpg', cap: '[직접 촬영 · 12:11] 단문 서측 정원과 황금 등롱 트리' },
+  { src: 'photos/tl_07.jpg', cap: '[직접 촬영 · 12:12] 가까이서 본 단문의 5개 아치 문' },
+  { src: 'photos/tl_08.jpg', cap: '[직접 촬영 · 12:12] 광장 남쪽 끝 하노이 깃발 탑 방향 전경' },
+  { src: 'photos/tl_09.jpg', cap: '[직접 촬영 · 12:18] 단문 2층 누각에서 내려다본 풍경' },
+  { src: 'photos/tl_10.jpg', cap: '[직접 촬영 · 12:18] 단문 2층 아치형 창 너머 액자처럼 담긴 깃발 탑' },
+  { src: 'photos/ref_cotco.jpg', cap: '[참고 자료] ① 하노이 깃발 탑 (Cột cờ Hà Nội, 1812년 건립)' },
+  { src: 'photos/ref_kinhthien.jpg', cap: '[참고 자료] ⑤ 낀티엔 궁 터와 1467년 녹석 용 계단' },
+  { src: 'photos/ref_d67.jpg', cap: '[참고 자료] ⑥ D67 건물과 베트남 전쟁 지하 작전 벙커' },
+  { src: 'photos/ref_haulau.jpg', cap: '[참고 자료] ⑦ 허우러우 (Hậu Lâu · 공주궁)' },
+  { src: 'photos/ref_18hd.jpg', cap: '[참고 자료] ⑧ 황지우 18번지 1,300년 고고학 유적지' },
+  { src: 'photos/ref_bacmon.jpg', cap: '[참고 자료] ⑨ 북문 (Cửa Bắc · 응우옌 왕조 유일 현존 성문)' },
+  { src: 'photos/tl_11.jpg', cap: '[직접 촬영 · 13:13] 비 갠 뒤 대리석 바닥에 비친 영웅 열사 기념비' },
+  { src: 'photos/tl_12.jpg', cap: '[직접 촬영 · 13:13] 영웅 열사 기념비 앞 산책 마무리 셀카' }
+];
+
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbCap = document.getElementById('lbCaption');
+let cur = 0;
+
+function showPhoto(i) {
+  cur = (i + photos.length) % photos.length;
+  lbImg.src = photos[cur].src;
+  lbCap.textContent = photos[cur].cap;
+  lb.classList.add('open');
+}
+
+document.querySelectorAll('.photo-frame').forEach(el => {
+  el.addEventListener('click', () => {
+    const idx = parseInt(el.dataset.idx, 10);
+    showPhoto(idx);
+  });
+});
+
+document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+document.getElementById('lbPrev').addEventListener('click', () => showPhoto(cur - 1));
+document.getElementById('lbNext').addEventListener('click', () => showPhoto(cur + 1));
+lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+</script>
+</body>
+</html>
