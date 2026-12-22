@@ -13,4 +13,5 @@
 - [24년겨울 하노이 방문기](https://hoca-han.github.io/winter-2024-hanoi-blog/) — 2024. 12. 20–24, 4박 5일 닌빈 & 하롱베이
 - [하노이 가족 방문기](https://hoca-han.github.io/aug-2024-family-blog/) — 2024. 8. 11–18, 7박 8일 하노이 & 닌빈
 - [미국 얼바인 방문기](https://hoca-han.github.io/irvine-2026-blog/) — 2026. 6. 14–28, 14박 15일 하노이 → 어바인 · LA
+- [유진이 졸업](https://hoca-han.github.io/yujin-graduation-blog/) — 2026. 6. 12–13, BVIS Hanoi Class of 2026 졸업식 
 
